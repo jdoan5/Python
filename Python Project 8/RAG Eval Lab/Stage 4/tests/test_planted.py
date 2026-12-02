@@ -98,12 +98,22 @@ def test_a_topical_swap_shares_no_name_and_falls_back_to_a_lower_graded_section(
                        corpus, index)[0]
     assert c.section == TARGET and c.texts == ("The `detail` you pass becomes the JSON body of the response.",)
     # With `detail` among its names, nothing else in the section is free of them: the swap comes from a
-    # grade-0 or grade-1 section on the same page.
+    # grade-0 or grade-1 section on the same page. The grade-0 intro (21 non-whitespace characters) is too small
+    # to state a claim, so it is always the grade-1 section's block, whichever block the draw would put first.
+    from raglab.planted import _by_hash, draw_order, section_blocks
+
     ans = answer_of(docs, "Raise `HTTPException`; its `detail` becomes the body.", 0, 2)
-    c = candidates_for("swap-topical", "hhr-4.8k-med", "q1", "r" + "a" * 56 + "s00", ans, docs, GRADES, TARGET,
-                       corpus, index)[0]
-    assert c.section in ("tutorial/errors#handlers", "tutorial/errors#errors")
-    assert not any(n in c.texts[0] for n in ("HTTPException", "detail"))
+    lower = [(doc.doc_id, s, e, loc) for loc in ("tutorial/errors#errors", "tutorial/errors#handlers")
+             for s, e, _ in section_blocks(doc, index.get(loc))]
+    intro_first = 0
+    for letter in "abcdefgh":
+        answered = "r" + letter * 56 + "s00"
+        c = candidates_for("swap-topical", "hhr-4.8k-med", "q1", answered, ans, docs, GRADES, TARGET, corpus,
+                           index)[0]
+        assert c.section == "tutorial/errors#handlers"
+        assert not any(n in c.texts[0] for n in ("HTTPException", "detail"))
+        intro_first += _by_hash(draw_order("swap-topical", answered, "U1"), lower)[0][3] == "tutorial/errors#errors"
+    assert intro_first  # without the floor, some of these draws would have shown the intro
 
 
 FRAGMENTS = """\
@@ -161,6 +171,49 @@ def test_a_swap_block_must_be_big_enough_to_state_a_claim() -> None:
         assert c.section == TARGET and c.texts == (next(t for t in in_order if claim_sized(t)),)
         fragment_first += not claim_sized(in_order[0])
     assert fragment_first  # without the floor, some of these draws would have shown a fragment
+
+
+ONLY_FRAGMENTS_LEFT = """\
+# Errors { #errors }
+
+How FastAPI reports errors to the clients that call your API.
+
+## Raise one { #raise-one }
+
+Raise `HTTPException` with `status_code=404` to return a not-found error.
+
+/// tip
+
+You can raise `HTTPException` from any function your path operation calls.
+
+///
+
+or
+
+Use `HTTPException` inside a dependency function too.
+"""
+
+
+def test_a_swap_with_only_fragments_left_in_its_section_falls_back_or_is_not_drawn() -> None:
+    # The floor's two other outcomes: when every block of the cited grade-2 section that passes the kind's test
+    # is a fragment, the swap comes from a grade-0 or grade-1 section on the page; with none there, the unit
+    # gets no swap (and the draw moves on to the question's next unit).
+    from raglab.planted import claim_sized, section_blocks
+
+    doc = make_doc(ONLY_FRAGMENTS_LEFT, "tutorial/errors")
+    index = SectionIndex([doc])
+    corpus = {doc.doc_id: doc}
+    ref = index.get(TARGET)
+    docs = window_documents([(doc.doc_id, ref.start, ref.end)], corpus, index)
+    ans = answer_of(docs, "Raise `HTTPException` with `status_code=404` to return a not-found error.", 0, 1)
+    topical = [t for _, _, t in section_blocks(doc, ref) if "HTTPException" not in t]
+    assert {"**Tip**", "or"} <= set(topical) and not any(claim_sized(t) for t in topical)
+    grab = lambda grades: candidates_for("swap-topical", "hhr-4.8k-med", "q1", "r" + "a" * 56 + "s00", ans,  # noqa: E731
+                                         docs, grades, TARGET, corpus, index)
+    (c,) = grab({TARGET: 2, "tutorial/errors#errors": 0})
+    assert c.section == "tutorial/errors#errors"
+    assert c.texts == ("How FastAPI reports errors to the clients that call your API.",)
+    assert grab({TARGET: 2}) == []  # no lower-graded section to fall back on, and only fragments left here
 
 
 def test_a_cross_section_plant_takes_the_other_grade_2_block_sharing_most_names(world) -> None:

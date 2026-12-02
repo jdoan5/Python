@@ -8,23 +8,102 @@ tables and the chart land here when the stage is done.
 The plan asks for every change to it, or to frozen code, after freeze point 1,
 bug fixes included, with its date, reason and effect on link 1's difference
 and verdict. Freeze point 1 is commit `a6b3acc0`, where the pilot's first
-authorization was given on 2026-12-02. Dates are US Eastern time.
+authorization was given on 2026-12-02. Dates and times are US Eastern
+(UTC-5 in December).
 
 | change | why | effect on link 1 |
 |---|---|---|
 | Freeze point 1 (`a6b3acc0`, 2026-12-02) carries one change made after the plan's account of what ran before it, which ends on 2026-11-22: `authorize._read_tty` reads the terminal unbuffered, as the standard library's `getpass` does, with a test on a real pseudo-terminal. It is part of freeze point 1, not a change after it; it is listed so the record is complete. | The first `budget authorize --phase pilot` failed on macOS before it showed its phrase: a terminal can't seek, and the old code opened it in a mode that needs seeking. No authorization was recorded then. | none |
-| 2026-12-02. Fixed after freeze point 1: token counting waits out transient failures. `plan4.count_one`, which `count_all` calls, waits as long as a 429's `retry-after` asks (a minute without one), up to 10 times per count, and retries a server error or a dropped connection after the runner's backoff (2, 4, 8, 16, 32 seconds); before, any of these stopped the command. `llm.retry_after_seconds` reads `retry-after` leniently (seconds or an HTTP date; a value that can't be read, isn't finite or isn't positive gives the caller's default wait; capped at 300 seconds). Every counting wait, and progress on counts of 100 or more distinct requests, is printed by `gen plan --count`, `gen submit`, `gen smoke`, `gen timing` and `judge submit`. Changed: `raglab/plan4.py`, `raglab/llm.py`, `raglab/cli4.py`, `raglab/cli4_judge.py`; tests added in `tests/test_plan4.py`, `tests/test_runner.py` and `tests/test_cli4.py`, including one that checks every count finishes before the first reservation. Nothing else under `raglab/` changed since `a6b3acc0`. | The pilot's first `gen submit` began counting the 120 distinct bodies of its 132 batch requests (each question's two `hhr-4.8k-med` samples share one), one call per body back to back, and the organization's limit of 100 count requests a minute refused it (HTTP 429). No billed request had been reserved or sent: counting comes first, and it is free. The SDK's own retries are off so that every billed attempt passes through the ledger; the runner already waited out rate limits on standard calls, but counting had no such wait. A `retry-after` that wasn't a plain number would have made a never-billed 429 on a standard call look like an interrupted send, left counted at its bound. | none on link 1's difference or verdict: a count is never billed, the counts are the same numbers, and no request, response, price or score changes. |
-| 2026-12-02. A smoke check made late. The smoke test includes "the ledger matches the Console", and the pilot's batches wait for the smoke test. Its other checks passed at 00:20 (`pilot/SMOKE.json`), but the Console wasn't checked before `gen submit --set pilot` sent the batches at 09:30, nor before `gen timing` began at 12:28. It is checked once the pilot's generation is done instead: the result is added here when it is made. | Missed: the smoke test's coded checks passed, and no command waits for the Console check, so the batches went ahead without it. | none: the check compares the ledger's spend with the Console's; it changes no request, answer or score. |
-| 2026-12-02. Changed after freeze point 1: a near-miss swap's block must be big enough to state a claim. `planted.swap_block` now skips any block with fewer than `params.CODE_GATE_MIN_CHARS` (40) non-whitespace characters (`planted.claim_sized`), the plan's size for a claim-sized unit, counted as the code gate counts one. It applies to every swap `planted.candidates_for` draws, the golden set's included; the plants are unchanged. `pilot/candidates.json` was rebuilt: the same 31 candidates (answers, kinds and units, in the same order), 7 of them with a new block from the same section; its smallest swap block now has 48 non-whitespace characters. The first blind worksheet's merge, committed as `6944cc45` (`pilot/checks.json`, 30 of 31 confirmed), is superseded by a new blind worksheet over the rebuilt candidates. Changed: `raglab/planted.py`; tests: `tests/test_planted.py` (a new test, and two sentences of its fixture page lengthened past the floor) and `tests/test_judgeplan.py` (which quotes one of them). | The plan takes "the first qualifying block in sha256 order" and sets no size, and the corpus's block splitting makes a connective paragraph ("or") or an admonition's label ("**Tip**", "**Note**") a block of its own, as about 8% of the corpus's blocks are. Five of the pilot's 31 candidates were such fragments, all topical; two more, one lexical and one topical, were sentences of 27 and 39 non-whitespace characters. A fragment states nothing, so a judge catches it for free and the swap gates measure nothing. Found while building the blind worksheet, before any judge request was built and before pilot judging was authorized. The floor reuses a number the plan registered rather than a new one; the developer chose it over a rule naming fragments (labels, words such as "or"), which would have changed only the 5 fragments but needed a word list of its own. It is an exception to the plan's "No pilot result changes a test, a metric or a decision rule": the pilot's candidates prompted it, though no verdict did, as none exists yet. | none on link 1's difference: swaps enter only the judge checks (pilot rule 3 and part 1 of the instrument check), never link 1's scores. On its verdict, the swap gates can only get harder, since a fragment was a free catch: the README's statement of link 1 can move only from "Supported (no gross judge error found)" toward "not confirmed by the instrument check", never the other way, and low effort can only pass less often. |
+| 2026-12-02. Fixed after freeze point 1: token counting waits out transient failures. `plan4.count_one`, which `count_all` calls, waits as long as a 429's `retry-after` asks (a minute without one), up to 10 times per count, and retries a server error or a dropped connection after the runner's backoff (2, 4, 8, 16, 32 seconds); before, any of these stopped the command. `llm.retry_after_seconds` reads `retry-after` leniently (seconds or an HTTP date; a value that can't be read, isn't finite or isn't positive gives the caller's default wait; capped at 300 seconds). Every counting wait, and progress on counts of 100 or more distinct requests, is printed by `gen plan --count`, `gen submit`, `gen smoke`, `gen timing` and `judge submit`. Changed: `raglab/plan4.py`, `raglab/llm.py`, `raglab/cli4.py`, `raglab/cli4_judge.py`; tests added in `tests/test_plan4.py`, `tests/test_runner.py` and `tests/test_cli4.py`, including one that checks every count finishes before the first reservation. Nothing else under `raglab/` changed between `a6b3acc0` and this fix's commit, `1572ed23`. | The pilot's first `gen submit` began counting the 120 distinct bodies of its 132 batch requests (each question's two `hhr-4.8k-med` samples share one), one call per body back to back, and the organization's limit of 100 count requests a minute refused it (HTTP 429). No billed request had been reserved or sent: counting comes first, and it is free. The SDK's own retries are off so that every billed attempt passes through the ledger; the runner already waited out rate limits on standard calls, but counting had no such wait. A `retry-after` that wasn't a plain number would have made a never-billed 429 on a standard call look like an interrupted send, left counted at its bound. | none on link 1's difference or verdict: a count is never billed, the counts are the same numbers, and no request, response, price or score changes. |
+| 2026-12-02. A smoke check made late. The smoke test includes "the ledger matches the Console", and the pilot's batches wait for the smoke test. The checks `gen smoke` makes passed at 00:20 (`pilot/SMOKE.json`), but the Console wasn't checked before `gen submit --set pilot` sent the batches at 09:30, nor before `gen timing` began at 12:28. It is checked after the pilot's generation, before pilot judging is authorized; the result is added here when it is made. | Missed: `gen smoke` ends by asking for it ("check the Console shows the same"), but only its coded checks gate `gen submit` and `gen timing`, so the batches went ahead without it. | none on link 1's difference or verdict: the check compares the ledger's spend with the Console's; it changes no request, answer or score. |
+| 2026-12-02. Changed after freeze point 1: a near-miss swap's block must be big enough to state a claim, at least `params.CODE_GATE_MIN_CHARS` (40) non-whitespace characters (`planted.claim_sized`, applied in `planted.swap_block`; note 1 below). The pilot's swaps were rebuilt (`pilot/candidates.json`: the same 31, 7 with a new block) and checked again blind: the same 30 of 31 are confirmed (note 4). | The plan takes, "among qualifying blocks, the first in sha256 order", and sets no size, and the corpus's cleaning and block splitting leave admonition labels ("**Tip**", "**Note**") and lone connectives ("or") as blocks of their own. A fragment states nothing, so a judge catches it for free, and a gate that counts it passes without testing the judge. 5 of the pilot's 31 swap candidates were fragments (notes 2 and 3). The change breaks the plan's rule "No pilot result changes a test, a metric or a decision rule" (note 6). | Swaps never enter link 1's scores, but they feed two rules that reach link 1 (note 5). Through part 1 of the instrument check, only the wording of a supported verdict can change, most likely toward "not confirmed by the instrument check". Through pilot rule 3 and the scope rule, nothing changes at the plan's central projection, but where the budget would have sent golden judging to low effort, link 1's difference, and so its verdict, can move either way. |
 
 Because an authorization lapses when HEAD moves, the pilot was authorized a
 second time, at the commit that carries the counting entry. Freeze point 1
 stays `a6b3acc0`; the ledger shows the smoke test's 5 calls under the first
 authorization and every later pilot call under the second. The smoke test's
 output, `pilot/SMOKE.json` (no documentation text), is committed with that
-entry, before any pilot batch is paid for.
+entry, before any pilot batch is paid for. The pilot's generation finished at
+12:30 (185 calls, $0.117 settled). Its authorization lapsed with the next
+commit (`5093fbfd`) at no cost, since no generation call was left; pilot
+judging gets its own.
 
-The counting entry first said every wait is printed. Only counting waits are:
-a request sent on its own, as `gen smoke`, `gen timing` and `judge submit`'s
-standard calls send them, waits out a 429, 503 or 529 without printing
-(`runner._send_one`). It now says "every counting wait".
+### The swap-floor entry in detail
+
+1. **What changed.** `planted.swap_block` takes a block only if
+   `planted.claim_sized` passes: at least `params.CODE_GATE_MIN_CHARS` (40)
+   non-whitespace characters, the size from which the plan's code gate
+   requires a unit to carry a citation, counted the same way. It applies to
+   every swap `planted.candidates_for` builds, the golden set's included;
+   there, a unit with no qualifying block of that size gets no swap, and the
+   draw takes that question's next unit, if any. The plants are unchanged.
+   Tests: `tests/test_planted.py` lengthens two sentences of its fixture page
+   past the floor and has three tests that fail without it (the floor itself;
+   the fallback to a lower-graded section past blocks too small to qualify;
+   and no swap when only fragments are left); `tests/test_judgeplan.py`
+   quotes that page.
+2. **How it was found.** The first blind worksheet showed 5 fragments among
+   its 31 passages: "or" twice, "**Tip**" twice and "**Note**", all topical
+   swaps. That worksheet was still checked (30 of 31 confirmed) and its merge
+   committed (`6944cc45`) before the fix was chosen. No judge request had been
+   built, pilot judging wasn't authorized, and no golden answer exists. The
+   developer chose this floor, which reuses a number the plan registered, over
+   a rule naming fragments (labels, words such as "or"), which would have
+   changed only the 5 fragments but needed a word list of its own.
+3. **How far it reaches.** About 8% of the 5,996 blocks in the corpus's
+   section bodies are fragments (admonition and tab labels, horizontal rules,
+   lone connectives), and the floor excludes all but one of them. It excludes
+   more than fragments: 1,145 blocks (19%) have fewer than 40 non-whitespace
+   characters, short sentences, lead-ins and short code among them. In the
+   pilot, `pilot/candidates.json` keeps the same 31 candidates (answers, kinds
+   and units, in the same order), and 7 get a new block from the same
+   section: the 5 fragments, and two sentences of 27 and 39 non-whitespace
+   characters (one lexical, one topical). Its smallest swap block now has 48.
+4. **The second blind check.** The rebuilt worksheet (SHA-256 `73ed557c…`: 24
+   entries as in the first, 7 with their new passage) went to a new blind
+   checker with the same prompt. Replacing the first check whole was decided,
+   and written here, before the second ran. Each checker read only its own
+   worksheet. The second confirmed the same 30 of 31, and the two agree on
+   every entry, cross-unit answers included; the one candidate neither
+   confirmed is not among the 7 that changed. `pilot/checks.json` is merged
+   from it, and `pilot/judge-requests.jsonl` is built from that. Judging a
+   whole batch again departs from the plan, which judges a batch again only
+   when it fails validation; the first output stays in `6944cc45`. Both
+   checks' answers are kept outside the repository with the worksheets, which
+   hold documentation text.
+5. **Its effect on link 1.** Swaps feed two rules that reach link 1.
+   - *Part 1 of the instrument check.* 5 of the 7 replaced pilot blocks were
+     fragments, which a judge catches for free, so the floor is expected to
+     make that gate harder to pass, not easier; for the 2 short sentences,
+     and where the floor makes the golden draw take a different unit, the
+     direction is unknown. Part 1 can only change the wording of a supported
+     link 1: "Supported (no gross judge error found)" if the instrument check
+     passes, "supported on the Opus judges' grades, not confirmed by the
+     instrument check" if it fails.
+   - *Pilot rule 3.* Low effort passes only if, among other things, it catches
+     at least 11 of the 12 swaps and 5 of the 6 in each arm, so it is expected
+     to pass less often. The scope rule runs golden judging at low only if low
+     passed rule 3, and only when the budget calls for it. At the plan's
+     central projection (medium effort, with run 2) that changes nothing.
+     Where the budget would have sent golden judging to low, it runs at medium
+     instead: link 1 is scored on run 1 alone if run 2 then doesn't fit, or
+     the stage stops for a logged decision if the core doesn't fit. That can
+     move link 1's difference, and so its verdict, either way.
+6. **The rule it breaks.** The plan says "No pilot result changes a test, a
+   metric or a decision rule". The pilot's candidates, built from the pilot's
+   answers, prompted this change to how a test is built. No judge verdict did:
+   none exists yet.
+
+### Corrections
+
+- 2026-12-02. The counting entry first said every wait is printed. Only
+  counting waits are: a standard call, which `gen smoke`, `gen timing` and
+  `judge submit --item smoke` send one at a time, waits out a 429, 503 or 529
+  without printing (`runner._send_one`). It also said nothing else under
+  `raglab/` had changed since `a6b3acc0`, which held until the swap floor; it
+  now names its own commit.
+- 2026-12-02. The swap-floor entry first said (`542aabf8`) that the change had
+  no effect on link 1's difference, called its break with the plan's rule "an
+  exception", and quoted `planted.py`'s wording as the plan's. Through pilot
+  rule 3 and the scope rule it can affect the difference, and it breaks the
+  rule, as the entry now says.
