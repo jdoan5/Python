@@ -143,6 +143,24 @@ def test_a_typed_confirmation_needs_the_developers_own_terminal() -> None:
             typed_by_developer("resend x", "type:", **args)
 
 
+@pytest.mark.skipif(not hasattr(__import__("os"), "openpty"), reason="needs a pseudo-terminal")
+def test_the_phrase_is_read_from_a_real_terminal() -> None:
+    # every other test hands in a fake reader; a real terminal can't seek, and the first
+    # version opened it in a mode that needs seeking, so on macOS it failed before the prompt
+    import os
+
+    from raglab.authorize import _read_tty
+
+    master, slave = os.openpty()
+    try:
+        os.write(master, "authorize pilot up to $6.50\n".encode("utf-8"))
+        assert _read_tty("type exactly:\n> ", path=os.ttyname(slave)) == "authorize pilot up to $6.50\n"
+        assert b"type exactly:" in os.read(master, 4096)  # the prompt went to the terminal, not to stdout
+    finally:
+        os.close(master)
+        os.close(slave)
+
+
 def test_authorizations_are_kept_and_the_newest_holds(stage: Path, tmp_path: Path) -> None:
     import json
 

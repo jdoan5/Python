@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import io
 import json
 import os
 import subprocess
@@ -100,9 +101,15 @@ def phrase(phase: str, cap: Decimal, plan_sha: str, requests_sha: str) -> str:
     return f"authorize {phase} up to ${cap:.2f} plan {plan_sha[:8]} requests {requests_sha[:8]}"
 
 
-def _read_tty(prompt: str) -> str:
-    """Read one line from the controlling terminal itself, never from stdin."""
-    with open("/dev/tty", "r+", encoding="utf-8") as tty:
+def _read_tty(prompt: str, path: str = "/dev/tty") -> str:
+    """Read one line from the controlling terminal itself, never from stdin.
+
+    Unbuffered, as the standard library's getpass reads it: a terminal can't seek, and
+    open(path, "r+") wraps it in a BufferedRandom, which refuses a stream it can't seek
+    (on macOS: "File or stream is not seekable", before the prompt was ever shown).
+    """
+    fd = os.open(path, os.O_RDWR | os.O_NOCTTY)
+    with io.FileIO(fd, "w+") as raw, io.TextIOWrapper(raw, encoding="utf-8") as tty:
         tty.write(prompt)
         tty.flush()
         return tty.readline()
