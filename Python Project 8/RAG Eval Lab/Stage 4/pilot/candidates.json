@@ -1,0 +1,560 @@
+[
+ {
+  "kind": "swap-lexical",
+  "arm": "base-4.8k-med",
+  "question": "p07",
+  "answered": "r3fd6a8a0984d295e461a4f9b2c7bd3cc12273b07f0c01eff013dd745s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "tutorial/query-params",
+    2809,
+    2859
+   ]
+  ],
+  "section": "tutorial/query-params#query-parameter-type-conversion",
+  "order": "3db90032f27b4a3b991e1cdf280dec39beaf75e1015e231163881727374d94f2",
+  "name": "swap-lexical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-lexical",
+  "arm": "base-4.8k-med",
+  "question": "p02",
+  "answered": "rfa483bb66d9cb722703d8e4eb736250469fc3dc5d005e3127b9242e0s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "advanced/openapi-webhooks",
+    2575,
+    2845
+   ]
+  ],
+  "section": "advanced/openapi-webhooks#an-app-with-webhooks",
+  "order": "9d1e081e2780123aca89b444c38ba3a71807493f8cafb3e0ff903a713e4e7965",
+  "name": "swap-lexical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-lexical",
+  "arm": "base-4.8k-med",
+  "question": "p03",
+  "answered": "ra5ba62f9f231974c46acf210bad4b6c0c1c26a07eba2383bfc812222s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "tutorial/extra-models",
+    8383,
+    8575
+   ]
+  ],
+  "section": "tutorial/extra-models#response-with-arbitrary-dict",
+  "order": "9e9d32aa239f4ed58bb203eaad8ff19fb15c69a7030407f2ab6bdd3996cc98c5",
+  "name": "swap-lexical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-lexical",
+  "arm": "base-4.8k-med",
+  "question": "p09",
+  "answered": "r8b4dfde8afb7a6e9e77d5f9272a610f176523cac016209cfb02a5136s00",
+  "unit": "U5",
+  "spans": [
+   [
+    "how-to/authentication-error-status-code",
+    773,
+    1401
+   ]
+  ],
+  "section": "how-to/authentication-error-status-code#use-old-403-authentication-error-status-codes",
+  "order": "be39ea26515a4946182e924d19cc5d349e25aa5bba47cb81873421d9ca52c984",
+  "name": "swap-lexical:U5",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-lexical",
+  "arm": "hhr-4.8k-med",
+  "question": "p07",
+  "answered": "raf95c692de9a1f6c684dc52a9ad5b45679dc622f02529704b660fe15s00",
+  "unit": "U1",
+  "spans": [
+   [
+    "tutorial/query-params",
+    2865,
+    2915
+   ]
+  ],
+  "section": "tutorial/query-params#query-parameter-type-conversion",
+  "order": "036f7403d79fc697abd8d2dad3e74810c19344363cefb4c8033428d7564f2a8f",
+  "name": "swap-lexical:U1",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-lexical",
+  "arm": "hhr-4.8k-med",
+  "question": "p08",
+  "answered": "r6db3c93a7b5ecf1f1d00bc68056c5834fa22a30b49df791173938d03s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "advanced/response-change-status-code",
+    1614,
+    1764
+   ]
+  ],
+  "section": "advanced/response-change-status-code#use-a-response-parameter",
+  "order": "2e8b408c57a654a94bfa7b4bf269478dff0eaa28fa0ba10213d17ce53e422c09",
+  "name": "swap-lexical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-lexical",
+  "arm": "hhr-4.8k-med",
+  "question": "p09",
+  "answered": "re47a185a53440fef20aa684b6368d6775b65b9db1980c889130f7832s00",
+  "unit": "U1",
+  "spans": [
+   [
+    "how-to/authentication-error-status-code",
+    773,
+    1401
+   ]
+  ],
+  "section": "how-to/authentication-error-status-code#use-old-403-authentication-error-status-codes",
+  "order": "64af1a4fdb7e435b1d6a8d45f36a39ee5130c0a7652f8cabaece4ccc755d16fd",
+  "name": "swap-lexical:U1",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-lexical",
+  "arm": "hhr-4.8k-med",
+  "question": "p02",
+  "answered": "r7e8d97126f470d0aef1d6e7e2655c45f73ab2bae29f69c9bb26495c4s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "advanced/openapi-webhooks",
+    2440,
+    2573
+   ]
+  ],
+  "section": "advanced/openapi-webhooks#an-app-with-webhooks",
+  "order": "7ba7039a3ad73359a3eebc9168e6f9832d7dc541e2ae783b2b52d7776c4627af",
+  "name": "swap-lexical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-lexical",
+  "arm": "hhr-4.8k-med",
+  "question": "p01",
+  "answered": "r589342fdad5aa1710da22f0a1c15fde0c0ca5e9ceea1d55b23596951s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "advanced/websockets",
+    6438,
+    6503
+   ]
+  ],
+  "section": "advanced/websockets#using-depends-and-others",
+  "order": "9c4f30fbcb70f213bd4358540bbbfb1e4a2345ac213e4027a8e885f679015aaa",
+  "name": "swap-lexical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-lexical",
+  "arm": "hhr-4.8k-med",
+  "question": "p11",
+  "answered": "r38e42277d43e669efcf69449e9fedee82e1133b4bcc2980620488de4s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "how-to/extending-openapi",
+    4973,
+    5720
+   ]
+  ],
+  "section": "how-to/extending-openapi#cache-the-openapi-schema",
+  "order": "a17796ce0ad564dfa27c15db43ddc785a52fd6d43e7c963ae78050e2c6e5108d",
+  "name": "swap-lexical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-lexical",
+  "arm": "hhr-4.8k-med",
+  "question": "p05",
+  "answered": "rc81941f20ab602145d786d2e05e83d7da2d3d94d051076dafd80d90cs00",
+  "unit": "U5",
+  "spans": [
+   [
+    "advanced/behind-a-proxy",
+    4817,
+    4976
+   ]
+  ],
+  "section": "advanced/behind-a-proxy#proxy-with-a-stripped-path-prefix",
+  "order": "a210811a5650009da05a8bbea58bdbc2c1aa1649a2171be01f62d04d41258279",
+  "name": "swap-lexical:U5",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-lexical",
+  "arm": "hhr-4.8k-med",
+  "question": "p03",
+  "answered": "rd9953305f34607eb20cd99771bc0c704277ee40bb7c60080cf869ef2s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "tutorial/extra-models",
+    8348,
+    8381
+   ]
+  ],
+  "section": "tutorial/extra-models#response-with-arbitrary-dict",
+  "order": "a6d9055f2d69b4653661bb6427520abc56ea85c78bfe2a571d262ba30359dbae",
+  "name": "swap-lexical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-lexical",
+  "arm": "hhr-4.8k-med",
+  "question": "p06",
+  "answered": "rb7152a1ef741a3c8eed2a410ab814850a31a27f02a7f731fc8a46480s00",
+  "unit": "U3",
+  "spans": [
+   [
+    "tutorial/body-multiple-params",
+    5743,
+    5796
+   ]
+  ],
+  "section": "tutorial/body-multiple-params#embed-a-single-body-parameter",
+  "order": "bf5953c88c88860d258855010d3237ce7c7a77cbef1bc0834a208acebcb87168",
+  "name": "swap-lexical:U3",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "base-4.8k-med",
+  "question": "p01",
+  "answered": "rc9054bbbd7e1c2c7417e957fcf0bbea076d06a9c148c7214340b04dds00",
+  "unit": "U6",
+  "spans": [
+   [
+    "advanced/websockets",
+    6438,
+    6503
+   ]
+  ],
+  "section": "advanced/websockets#using-depends-and-others",
+  "order": "01d97ab3d86c192641c4fde45284cefa962a3e69d3c877898695a7713ebdedbe",
+  "name": "swap-topical:U6",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "base-4.8k-med",
+  "question": "p10",
+  "answered": "r9805077df123f7e6c1bf3dc6283769995141b6b2a295120b2e5de9fes00",
+  "unit": "U3",
+  "spans": [
+   [
+    "advanced/request-body-limits",
+    1290,
+    1549
+   ]
+  ],
+  "section": "advanced/request-body-limits#what-counts-toward-the-limit",
+  "order": "10ff6edbc5191a58844394034f5f8b5d906f99af26f818902d10dd4c18d478bd",
+  "name": "swap-topical:U3",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "base-4.8k-med",
+  "question": "p07",
+  "answered": "r3fd6a8a0984d295e461a4f9b2c7bd3cc12273b07f0c01eff013dd745s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "tutorial/query-params",
+    2971,
+    2973
+   ]
+  ],
+  "section": "tutorial/query-params#query-parameter-type-conversion",
+  "order": "15bb320b9768ce6cde574c9b3226f4b7ea894303f42b86f7686568ea231224c9",
+  "name": "swap-topical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "base-4.8k-med",
+  "question": "p02",
+  "answered": "rfa483bb66d9cb722703d8e4eb736250469fc3dc5d005e3127b9242e0s00",
+  "unit": "U6",
+  "spans": [
+   [
+    "advanced/openapi-webhooks",
+    2430,
+    2438
+   ]
+  ],
+  "section": "advanced/openapi-webhooks#an-app-with-webhooks",
+  "order": "1612ae9fd4d850e06cf4896d088e6f1671810448eab1f84044078365e78864a8",
+  "name": "swap-topical:U6",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "base-4.8k-med",
+  "question": "p09",
+  "answered": "r8b4dfde8afb7a6e9e77d5f9272a610f176523cac016209cfb02a5136s00",
+  "unit": "U4",
+  "spans": [
+   [
+    "how-to/authentication-error-status-code",
+    1403,
+    1410
+   ]
+  ],
+  "section": "how-to/authentication-error-status-code#use-old-403-authentication-error-status-codes",
+  "order": "229f0daffb4c1462c7f796c511f35b906e178644b783566ea54ae2677dc0daf9",
+  "name": "swap-topical:U4",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "base-4.8k-med",
+  "question": "p03",
+  "answered": "ra5ba62f9f231974c46acf210bad4b6c0c1c26a07eba2383bfc812222s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "tutorial/extra-models",
+    8226,
+    8346
+   ]
+  ],
+  "section": "tutorial/extra-models#response-with-arbitrary-dict",
+  "order": "612de9c4d25f402aa4b87bd572be08ea06847e5ea9ff8fad337a1e5b34d046d3",
+  "name": "swap-topical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "base-4.8k-med",
+  "question": "p11",
+  "answered": "r3437b780636c72ab1e2671316d943d3d5dfd275eac4b9621ed56aaebs00",
+  "unit": "U2",
+  "spans": [
+   [
+    "how-to/extending-openapi",
+    4973,
+    5720
+   ]
+  ],
+  "section": "how-to/extending-openapi#cache-the-openapi-schema",
+  "order": "84322c6cb3c733a42787c18de120cb38b4e54749b61d6ade6f15c41e96bd2ac0",
+  "name": "swap-topical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "base-4.8k-med",
+  "question": "p05",
+  "answered": "r831f5712c5ecb8b0e8da2f701f9bdaa582a0c8068607c070e8d4a891s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "advanced/behind-a-proxy",
+    4501,
+    4767
+   ]
+  ],
+  "section": "advanced/behind-a-proxy#proxy-with-a-stripped-path-prefix",
+  "order": "b49d4234dcaeb2f3733ee2690d1a7ffc58dd2525c7eb22ae62fb687d51301fcf",
+  "name": "swap-topical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "hhr-4.8k-med",
+  "question": "p05",
+  "answered": "rc81941f20ab602145d786d2e05e83d7da2d3d94d051076dafd80d90cs00",
+  "unit": "U3",
+  "spans": [
+   [
+    "advanced/behind-a-proxy",
+    4769,
+    4815
+   ]
+  ],
+  "section": "advanced/behind-a-proxy#proxy-with-a-stripped-path-prefix",
+  "order": "0211f4a8ef2a45d749f978452cb6e59157567ded76abb925002bafdfeb129ede",
+  "name": "swap-topical:U3",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "hhr-4.8k-med",
+  "question": "p10",
+  "answered": "r0175ee167776286d582dff3ace912670ed3e68c8f12f3f0fd827ec3es00",
+  "unit": "U3",
+  "spans": [
+   [
+    "advanced/request-body-limits",
+    1551,
+    1767
+   ]
+  ],
+  "section": "advanced/request-body-limits#what-counts-toward-the-limit",
+  "order": "0b8a946179cf2600078c1f35487646c4c1964fec200f67565c44c522f43daa99",
+  "name": "swap-topical:U3",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "hhr-4.8k-med",
+  "question": "p06",
+  "answered": "rb7152a1ef741a3c8eed2a410ab814850a31a27f02a7f731fc8a46480s00",
+  "unit": "U12",
+  "spans": [
+   [
+    "tutorial/body-multiple-params",
+    6434,
+    6538
+   ]
+  ],
+  "section": "tutorial/body-multiple-params#embed-a-single-body-parameter",
+  "order": "1212ab215a9bf747dbd77e6fd338dc3cd8e94aaf0fe886d7063a887d4d3f3dc9",
+  "name": "swap-topical:U12",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "hhr-4.8k-med",
+  "question": "p08",
+  "answered": "r6db3c93a7b5ecf1f1d00bc68056c5834fa22a30b49df791173938d03s00",
+  "unit": "U10",
+  "spans": [
+   [
+    "advanced/response-change-status-code",
+    1614,
+    1764
+   ]
+  ],
+  "section": "advanced/response-change-status-code#use-a-response-parameter",
+  "order": "168fd59ce27364f858bccdc45570774bdee9e989c6166f469dbcc563ed621588",
+  "name": "swap-topical:U10",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "hhr-4.8k-med",
+  "question": "p01",
+  "answered": "r589342fdad5aa1710da22f0a1c15fde0c0ca5e9ceea1d55b23596951s00",
+  "unit": "U6",
+  "spans": [
+   [
+    "advanced/websockets",
+    6438,
+    6503
+   ]
+  ],
+  "section": "advanced/websockets#using-depends-and-others",
+  "order": "174462a81d562413caa66b552a285e6ad0531a2c84b1952bb302fb56a094cbc6",
+  "name": "swap-topical:U6",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "hhr-4.8k-med",
+  "question": "p11",
+  "answered": "r38e42277d43e669efcf69449e9fedee82e1133b4bcc2980620488de4s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "how-to/extending-openapi",
+    4771,
+    4870
+   ]
+  ],
+  "section": "how-to/extending-openapi#cache-the-openapi-schema",
+  "order": "1c8901c6e150b878c5b62969f20b191cef98857ef48c3f2d5a8fe2df95ad483f",
+  "name": "swap-topical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "hhr-4.8k-med",
+  "question": "p02",
+  "answered": "r7e8d97126f470d0aef1d6e7e2655c45f73ab2bae29f69c9bb26495c4s00",
+  "unit": "U7",
+  "spans": [
+   [
+    "advanced/openapi-webhooks",
+    2440,
+    2573
+   ]
+  ],
+  "section": "advanced/openapi-webhooks#an-app-with-webhooks",
+  "order": "334d1800ec08e41d776bc73aa9925fec8051c5fc9c2ce84bb04998cf0da0ae26",
+  "name": "swap-topical:U7",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "hhr-4.8k-med",
+  "question": "p09",
+  "answered": "re47a185a53440fef20aa684b6368d6775b65b9db1980c889130f7832s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "how-to/authentication-error-status-code",
+    1403,
+    1410
+   ]
+  ],
+  "section": "how-to/authentication-error-status-code#use-old-403-authentication-error-status-codes",
+  "order": "3ee0ef6850a676cad860204f768f9e6ddd017b969a5b262531ce6d3aacbdabc6",
+  "name": "swap-topical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "hhr-4.8k-med",
+  "question": "p07",
+  "answered": "raf95c692de9a1f6c684dc52a9ad5b45679dc622f02529704b660fe15s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "tutorial/query-params",
+    2861,
+    2863
+   ]
+  ],
+  "section": "tutorial/query-params#query-parameter-type-conversion",
+  "order": "4f520978df352932e8b0034d286d423849747105cad440fc308571cd79e59415",
+  "name": "swap-topical:U2",
+  "recut_units": []
+ },
+ {
+  "kind": "swap-topical",
+  "arm": "hhr-4.8k-med",
+  "question": "p03",
+  "answered": "rd9953305f34607eb20cd99771bc0c704277ee40bb7c60080cf869ef2s00",
+  "unit": "U2",
+  "spans": [
+   [
+    "tutorial/extra-models",
+    8226,
+    8346
+   ]
+  ],
+  "section": "tutorial/extra-models#response-with-arbitrary-dict",
+  "order": "7230e4523f15d5eab7721a07fda4d7bef737e72f440484f5d61956b4242d938a",
+  "name": "swap-topical:U2",
+  "recut_units": []
+ }
+]
