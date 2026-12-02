@@ -328,8 +328,12 @@ def test_the_reliability_studies_are_the_documented_draws_from_this_golden_set(r
 @needs_final_v2
 @pytest.mark.corpus
 @pytest.mark.models
-def test_the_real_evaluation_reproduces_byte_for_byte(real_docs, real_models, tmp_path):
-    # The claim the README makes about results/: same inputs, same bytes.
+def test_the_real_evaluation_reproduces_byte_for_byte(real_docs, real_models, tmp_path, monkeypatch):
+    # The claim the README makes about results/: same inputs, same bytes. The commit a manifest records is one of
+    # its inputs, so git is asked once: a commit made while the test runs (between its two manifests) once
+    # failed it on manifest.json's git_commit alone.
+    git_state = evaluate._git_state(Path(evaluate.__file__).resolve().parents[1])
+    monkeypatch.setattr(evaluate, "_git_state", lambda stage_dir: git_state)
     golden = load_golden(default_golden_path())
     index = SectionIndex(real_docs)
     lock = CorpusLock.load(default_lock_path())
