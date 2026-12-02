@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from dataclasses import asdict, dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -19,7 +20,8 @@ from typing import Callable, Iterable, Mapping, Sequence
 
 from raglab import params
 from raglab.ledger import Pricing, input_bound, money
-from raglab.runner import Request
+from raglab.llm import ApiError
+from raglab.runner import BACKOFF_SECONDS, MAX_RATE_LIMIT_WAITS, MAX_SERVER_RETRIES, Request
 from raglab.store import body_sha256, canonical, custom_id, request_key
 
 
@@ -94,14 +96,50 @@ def as_request(line: PlanLine, body: Mapping) -> Request:
 
 
 def count_all(lines: Sequence[PlanLine], bodies: Mapping[str, Mapping], count: Callable[[Mapping], int],
-              pricing: Pricing) -> list[PlanLine]:
-    """Count every request's input tokens (free), once per distinct body; each line is bounded at its own mode."""
+              pricing: Pricing, sleep: Callable[[float], None] = time.sleep,
+              report: Callable[[str], None] | None = None) -> list[PlanLine]:
+    """Count every request's input tokens (free), once per distinct body; each line is bounded at its own mode.
+
+    With `report`, every wait is reported, and so is progress on a long count (every 100 distinct bodies).
+    """
     from raglab.runner import _has_cache_control
 
+    distinct = len({line.body_sha256 for line in lines})
     cache: dict[str, int] = {}
     out = []
     for line in lines:
         if line.body_sha256 not in cache:
-            cache[line.body_sha256] = int(count(bodies[line.custom_id]))
+            cache[line.body_sha256] = count_one(count, bodies[line.custom_id], sleep, report)
+            if report and distinct >= 100 and (len(cache) % 100 == 0 or len(cache) == distinct):
+                report(f"counted {len(cache)} of {distinct} distinct requests")
         out.append(counted(line, cache[line.body_sha256], pricing, _has_cache_control(bodies[line.custom_id])))
     return out
+
+
+def count_one(count: Callable[[Mapping], int], body: Mapping, sleep: Callable[[float], None] = time.sleep,
+              report: Callable[[str], None] | None = None) -> int:
+    """One count, retried through transient failures, which cost nothing: a count is never billed.
+
+    Counting has its own per-minute request limit, so a long list meets a 429. The SDK's retries are off (llm.py),
+    so the wait is here: as long as the API's retry-after asks (60 s without one), up to the runner's limit for
+    standard calls; a server error or a dropped connection is retried after the runner's backoff. A client error
+    stops at once, as before. Nothing is reserved until every count is in, so a failure here spends nothing.
+    """
+    rate_limits = transient = 0
+    while True:
+        try:
+            return int(count(body))
+        except ApiError as e:
+            if e.kind == "rate_limited" and rate_limits < MAX_RATE_LIMIT_WAITS:
+                rate_limits += 1
+                wait = e.retry_after if e.retry_after is not None else 60.0
+                why = f"rate-limited ({rate_limits} of {MAX_RATE_LIMIT_WAITS})"
+            elif e.kind in ("server", "connection") and transient < MAX_SERVER_RETRIES:
+                wait = BACKOFF_SECONDS[transient]
+                transient += 1
+                why = f"{e.kind} error ({transient} of {MAX_SERVER_RETRIES})"
+            else:
+                raise
+            if report:
+                report(f"counting tokens: {why}; waiting {wait:g} s")
+            sleep(wait)

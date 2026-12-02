@@ -276,6 +276,44 @@ def test_an_orphaned_standard_call_becomes_unknown_and_the_judging_cap_waits_for
         assert cli4.phase_cap("judging", ledger) < Decimal("25.00")  # cleared: still counted at its bound
 
 
+def test_every_count_finishes_before_the_first_reservation(stage4) -> None:
+    # counting is free, so it may stop or wait out a 429; either way nothing is reserved until every count is in
+    from raglab.llm import ApiError
+
+    assert run("gen", "plan", "--set", "pilot").exit_code == 0
+    assert run("gen", "smoke").exit_code == 0
+    api = stage4["api"]
+
+    def reserves() -> int:
+        with stage4["ledger"]() as ledger:
+            return sum(1 for e in ledger.events() if e["event"] == "reserve")
+
+    before = reserves()
+
+    def malformed(body):
+        raise ApiError("client", 400, message="bad request")
+
+    api.count, api.calls[:] = malformed, []
+    r = run("gen", "submit", "--set", "pilot")
+    assert r.exit_code == 1 and "client (HTTP 400)" in r.output
+    assert "batch_create" not in [c[0] for c in api.calls] and reserves() == before  # stopped before reserving
+
+    refusals = [ApiError("rate_limited", 429, retry_after=0.0), ApiError("rate_limited", 429, retry_after=0.0)]
+
+    def busy(body):
+        if refusals:
+            raise refusals.pop(0)
+        return 1000
+
+    api.count, api.calls[:] = busy, []
+    r = run("gen", "submit", "--set", "pilot")
+    assert r.exit_code == 0, r.output
+    assert "counting tokens: rate-limited (1 of 10); waiting 0 s" in r.output
+    names = [c[0] for c in api.calls]
+    last_count = max(i for i, name in enumerate(names) if name == "count_tokens")
+    assert names.count("count_tokens") == 2 + 2 and last_count < names.index("batch_create")  # 2 refused, 2 counted
+
+
 def test_a_failed_generation_request_is_resubmitted_once_then_left_as_an_error(stage4) -> None:
     assert run("gen", "plan", "--set", "pilot").exit_code == 0
     assert run("gen", "smoke").exit_code == 0

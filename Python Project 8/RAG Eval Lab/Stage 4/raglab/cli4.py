@@ -308,7 +308,7 @@ def gen_plan(which: str = typer.Option("pilot", "--set", help="pilot or golden")
 
             transport = AnthropicTransport(keychain_key())
             lines = count_all(lines, {line.custom_id: body for line, body, _ in items}, transport.count_tokens,
-                              Pricing.load(STAGE / "pricing.json"))
+                              Pricing.load(STAGE / "pricing.json"), report=console.print)
         write_plan(path, lines)
     except (LedgerError, ValueError, OSError) as e:
         _fail(str(e))
@@ -385,7 +385,7 @@ def gen_submit(which: str = typer.Option("pilot", "--set", help="pilot or golden
             uncounted = [line for line in todo if line.input_tokens is None]
             counted = {line.custom_id: line for line in todo if line.input_tokens is not None}
             counted |= {line.custom_id: line for line in count_all(uncounted, bodies, transport.count_tokens,
-                                                                  ledger.pricing)}
+                                                                  ledger.pricing, report=console.print)}
             reqs = sorted((as_request(counted[l.custom_id], bodies[l.custom_id]) for l in todo),
                           key=lambda r: interleave_key(r.custom_id))
             submit_wave(ledger, store, transport, phase, reqs, gate, limit=limit, report=console.print)
@@ -525,7 +525,8 @@ def _send_pilot_lines(role: str, stream: bool) -> tuple[list, dict]:
     with open_ledger() as ledger:
         todo = [line for line in chosen if line.custom_id not in store]
         counted = {line.custom_id: line for line in count_all(todo, {cid: b for cid, (b, _) in built.items()},
-                                                              transport.count_tokens, ledger.pricing)}
+                                                              transport.count_tokens, ledger.pricing,
+                                                              report=console.print)}
         for line in chosen:
             body, docs = built[line.custom_id]
             record = store.get(line.custom_id)

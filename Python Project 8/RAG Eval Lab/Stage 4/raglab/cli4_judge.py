@@ -226,7 +226,8 @@ def judge_submit(which: str = typer.Option("pilot", "--set"),
                 return
             counted = {l.custom_id: l for l in count_all([jl.line for jl in todo],
                                                          {jl.line.custom_id: bodies[jl.line.custom_id] for jl in todo},
-                                                         transport.count_tokens, ledger.pricing)}
+                                                         transport.count_tokens, ledger.pricing,
+                                                         report=cli4.console.print)}
             reqs = sorted((as_request(counted[jl.line.custom_id], bodies[jl.line.custom_id]) for jl in todo),
                           key=lambda r: cli4.interleave_key(r.custom_id))
             if item == "smoke":  # the smoke test runs on the standard API, one call at a time

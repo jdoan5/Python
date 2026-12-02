@@ -26,6 +26,8 @@ decorate or log its requests, or if the installed SDK isn't the pinned one.
 
 from __future__ import annotations
 
+import email.utils
+import math
 import os
 import subprocess
 import time
@@ -70,6 +72,33 @@ class ApiError(Exception):
     @property
     def billed_possibly(self) -> bool:
         return self.kind == "connection" or (self.kind == "server" and self.status not in self.REFUSED_UNWORKED)
+
+
+RETRY_AFTER_CAP = 300.0  # seconds: the longest one 429's retry-after is waited
+
+
+def retry_after_seconds(value: str | None, now: datetime | None = None) -> float | None:
+    """A 429's retry-after header in seconds, or None when it says nothing usable (the caller's default wait).
+
+    The API sends seconds, but the header may also be an HTTP date. A value that can't be read, isn't finite
+    or isn't positive is None, and a long one is capped, so reading it can never turn a 429, which is never
+    billed, into an unclassified error (on a standard call that would leave the attempt "unknown").
+    """
+    if not value:
+        return None
+    try:
+        seconds = float(value)
+    except ValueError:
+        try:
+            when = email.utils.parsedate_to_datetime(value)
+        except (TypeError, ValueError):
+            return None
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=timezone.utc)
+        seconds = (when - (now or datetime.now(timezone.utc))).total_seconds()
+    if not math.isfinite(seconds) or seconds <= 0:
+        return None
+    return min(seconds, RETRY_AFTER_CAP)
 
 
 KEYCHAIN_SERVICE = "raglab-stage4"
@@ -168,7 +197,7 @@ class AnthropicTransport:
             raise ApiError("connection", message=type(e).__name__) from None
         except a.RateLimitError as e:
             retry = e.response.headers.get("retry-after") if getattr(e, "response", None) is not None else None
-            raise ApiError("rate_limited", 429, float(retry) if retry else None, getattr(e, "request_id", None),
+            raise ApiError("rate_limited", 429, retry_after_seconds(retry), getattr(e, "request_id", None),
                            getattr(e, "message", "")[:300]) from None
         except a.APIStatusError as e:
             kind = "server" if e.status_code >= 500 else "client"

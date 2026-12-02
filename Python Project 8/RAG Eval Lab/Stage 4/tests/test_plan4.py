@@ -31,6 +31,61 @@ def test_identical_bodies_in_two_conditions_get_two_lines_and_one_count(tmp_path
         write_plan(tmp_path / "dupes.jsonl", [lines[0], lines[0]])
 
 
+def test_counting_waits_out_rate_limits_and_transient_errors_since_a_count_is_free() -> None:
+    # the pilot's first `gen submit` began counting the 120 distinct bodies of its 132 requests back to back,
+    # and the 100-a-minute limit refused it (HTTP 429)
+    from raglab.llm import ApiError
+    from raglab.plan4 import count_one
+    from raglab.runner import MAX_RATE_LIMIT_WAITS, MAX_SERVER_RETRIES
+
+    pricing = Pricing.load(STAGE / "pricing.json")
+    a, b = line_for("hhr-4.8k-med", "q001", 0, BODY), line_for("hhr-4.8k-med", "q002", 0, {**BODY, "max_tokens": 9})
+    failures = [ApiError("rate_limited", 429, retry_after=13.0), ApiError("rate_limited", 429),
+                ApiError("server", 529), ApiError("connection")]
+    calls, waits, reports = [], [], []
+
+    def flaky(body):
+        calls.append(body)
+        if failures:
+            raise failures.pop(0)
+        return 1000
+
+    lines = count_all([a, b], {a.custom_id: BODY, b.custom_id: {**BODY, "max_tokens": 9}}, flaky, pricing,
+                      sleep=waits.append, report=reports.append)
+    assert [line.input_tokens for line in lines] == [1114, 1114]  # the same counts, fetched more slowly
+    assert waits == [13.0, 60.0, 2, 4]  # retry-after when given, else a minute; then the runner's backoff
+    assert len(calls) == 6
+    assert reports == ["counting tokens: rate-limited (1 of 10); waiting 13 s",
+                       "counting tokens: rate-limited (2 of 10); waiting 60 s",
+                       "counting tokens: server error (1 of 5); waiting 2 s",
+                       "counting tokens: connection error (2 of 5); waiting 4 s"]  # every wait is said aloud
+
+    reports.clear()  # a long count says how far it has got
+    many = {line_for("hhr-4.8k-med", f"q{n:03d}", 0, {**BODY, "max_tokens": n + 1}): {**BODY, "max_tokens": n + 1}
+            for n in range(150)}
+    count_all(list(many), {line.custom_id: body for line, body in many.items()}, lambda body: 10, pricing,
+              report=reports.append)
+    assert reports == ["counted 100 of 150 distinct requests", "counted 150 of 150 distinct requests"]
+
+    def refuse(kind, status=None):
+        def call(body):
+            raise ApiError(kind, status)
+        return call
+
+    waits.clear()
+    with pytest.raises(ApiError, match="rate_limited"):
+        count_one(refuse("rate_limited", 429), BODY, sleep=waits.append)
+    assert len(waits) == MAX_RATE_LIMIT_WAITS  # then it stops (test_cli4 checks nothing was reserved)
+    waits.clear()
+    with pytest.raises(ApiError, match="server"):
+        count_one(refuse("server", 500), BODY, sleep=waits.append)
+    assert len(waits) == MAX_SERVER_RETRIES
+    waits.clear()
+    with pytest.raises(ApiError, match="client"):
+        count_one(refuse("client", 400), BODY, sleep=waits.append)
+    assert waits == []  # a malformed request isn't transient
+
+
 def test_a_body_that_changed_since_planning_is_refused() -> None:
     pricing = Pricing.load(STAGE / "pricing.json")
     planned = line_for("hhr-4.8k-med", "q001", 1, BODY)

@@ -201,6 +201,39 @@ def test_rate_limits_and_server_errors_are_retried_at_no_cost(ledger, store) -> 
     assert ledger.state.settled() == Decimal("0.0002")
 
 
+def test_a_429s_retry_after_is_read_leniently_so_it_stays_a_classified_refusal() -> None:
+    # a retry-after that isn't a plain number used to raise ValueError inside the handler: on a standard call
+    # that turned a 429, which is never billed, into an interrupted send left "unknown" at its bound
+    import types
+
+    from raglab.llm import RETRY_AFTER_CAP, AnthropicTransport, retry_after_seconds
+
+    now = datetime(2026, 12, 2, 5, 0, 0, tzinfo=timezone.utc)
+    assert retry_after_seconds("13") == 13.0
+    assert retry_after_seconds("Wed, 02 Dec 2026 05:00:30 GMT", now=now) == 30.0  # an HTTP date
+    assert retry_after_seconds("86400") == RETRY_AFTER_CAP  # capped
+    for unusable in (None, "", "soon", "nan", "inf", "-1", "0", "Wed, 02 Dec 2026 04:59:00 GMT"):
+        assert retry_after_seconds(unusable, now=now) is None  # the caller's own default wait applies
+
+    class RateLimitError(Exception):
+        def __init__(self, value):
+            super().__init__("slow down")
+            self.response = types.SimpleNamespace(headers={"retry-after": value})
+            self.request_id, self.message = "req_x", "slow down"
+
+    transport = object.__new__(AnthropicTransport)  # no key, no SDK client: only the error classification runs
+    transport._sdk = types.SimpleNamespace(APIConnectionError=type("APIConnectionError", (Exception,), {}),
+                                           RateLimitError=RateLimitError,
+                                           APIStatusError=type("APIStatusError", (Exception,), {}))
+    for value, wait in (("7", 7.0), ("Wed, 21 Oct 2015 07:28:00 GMT", None), ("nan", None), (None, None)):
+        def refuse():
+            raise RateLimitError(value)
+
+        with pytest.raises(ApiError) as caught:
+            transport._call(refuse)
+        assert (caught.value.kind, caught.value.status, caught.value.retry_after) == ("rate_limited", 429, wait)
+
+
 def test_repeated_overload_errors_stop_the_run_at_no_cost(ledger, store) -> None:
     def down(body):
         raise ApiError("server", 529)
