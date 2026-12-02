@@ -206,8 +206,8 @@
   "spans": [
    [
     "tutorial/extra-models",
-    8348,
-    8381
+    8383,
+    8575
    ]
   ],
   "section": "tutorial/extra-models#response-with-arbitrary-dict",
@@ -278,8 +278,8 @@
   "spans": [
    [
     "tutorial/query-params",
-    2971,
-    2973
+    3370,
+    3486
    ]
   ],
   "section": "tutorial/query-params#query-parameter-type-conversion",
@@ -296,8 +296,8 @@
   "spans": [
    [
     "advanced/openapi-webhooks",
-    2430,
-    2438
+    2440,
+    2573
    ]
   ],
   "section": "advanced/openapi-webhooks#an-app-with-webhooks",
@@ -314,8 +314,8 @@
   "spans": [
    [
     "how-to/authentication-error-status-code",
-    1403,
-    1410
+    463,
+    629
    ]
   ],
   "section": "how-to/authentication-error-status-code#use-old-403-authentication-error-status-codes",
@@ -386,8 +386,8 @@
   "spans": [
    [
     "advanced/behind-a-proxy",
-    4769,
-    4815
+    3910,
+    4145
    ]
   ],
   "section": "advanced/behind-a-proxy#proxy-with-a-stripped-path-prefix",
@@ -512,8 +512,8 @@
   "spans": [
    [
     "how-to/authentication-error-status-code",
-    1403,
-    1410
+    463,
+    629
    ]
   ],
   "section": "how-to/authentication-error-status-code#use-old-403-authentication-error-status-codes",
@@ -530,8 +530,8 @@
   "spans": [
    [
     "tutorial/query-params",
-    2861,
-    2863
+    2339,
+    2725
    ]
   ],
   "section": "tutorial/query-params#query-parameter-type-conversion",

@@ -10,6 +10,9 @@ unchanged support (F) request:
   - lexical: the block shares at least one of the unit's backticked names
     but none of its numbers, quoted strings or parameter values;
   - topical: the block shares none of its backticked names.
+  Either way the block must be big enough to state a claim: at least
+  params.CODE_GATE_MIN_CHARS non-whitespace characters (`claim_sized`; a logged
+  deviation, README.md: "or", "**Tip**" and "**Note**" are blocks of their own).
 - **cross-section plant** (the right verdict is "supported"): the unit's
   excerpts become one block from another grade-2 section of the question, the
   one sharing the most of the unit's backticked names, then of its words.
@@ -40,6 +43,7 @@ import re
 from dataclasses import dataclass
 from typing import Iterable, Mapping, Sequence
 
+from raglab import params
 from raglab.blocks import WindowDoc, cited_blocks
 from raglab.chunking import HeadingChunker
 from raglab.corpus import Document
@@ -116,6 +120,14 @@ def topical_near_miss(block: str, unit_names: Sequence[str]) -> bool:
     return not any(n in block for n in unit_names)
 
 
+def claim_sized(block: str) -> bool:
+    """Whether a swap block is big enough to state a claim: at least params.CODE_GATE_MIN_CHARS non-whitespace
+    characters, the plan's size for a claim-sized unit, measured as the code gate measures a unit. A logged
+    deviation (README.md, 2026-12-02): the plan set no floor, so a connective paragraph ("or") or an admonition
+    label ("**Tip**", "**Note**"), which can't state anything, qualified as a near-miss."""
+    return len("".join(block.split())) >= params.CODE_GATE_MIN_CHARS
+
+
 def _contains_literal(block: str, literal: str) -> bool:
     if literal.replace(".", "").isdigit():  # a number counts only as a whole token: 4 isn't in 404
         return re.search(rf"(?<![\w.]){re.escape(literal)}(?![\w.])", block) is not None
@@ -172,7 +184,8 @@ def _by_hash(seed: str, blocks: Sequence[tuple[str, int, int, str]]) -> list[tup
 def swap_block(kind: str, unit: Unit, docs: Sequence[WindowDoc], grades: Mapping[str, int], target: str,
                corpus: Mapping[str, Document], index: SectionIndex, seed: str) -> tuple[str, int, int, str] | None:
     """The block a near-miss swap shows: first from the rest of the grade-2 section the unit cites, else from a
-    grade-0 or grade-1 section on the target page; within each, the first qualifying block in sha256 order."""
+    grade-0 or grade-1 section on the target page; within each, the first qualifying block in sha256 order. A
+    block qualifies when it is big enough to state a claim (`claim_sized`) and passes its kind's test."""
     unit_names, unit_literals = names(unit.text), literals(unit.text)
     cited = cited_spans(unit, docs)
     ok = (lambda t: lexical_near_miss(t, unit_names, unit_literals)) if kind == "swap-lexical" else \
@@ -187,7 +200,7 @@ def swap_block(kind: str, unit: Unit, docs: Sequence[WindowDoc], grades: Mapping
             if ref is None:
                 continue
             for start, end, text in section_blocks(corpus[ref.doc_id], ref):
-                if not _overlaps(cited, ref.doc_id, start, end) and ok(text):
+                if not _overlaps(cited, ref.doc_id, start, end) and claim_sized(text) and ok(text):
                     blocks.append((ref.doc_id, start, end, loc))
         if blocks:
             return _by_hash(seed, blocks)[0]

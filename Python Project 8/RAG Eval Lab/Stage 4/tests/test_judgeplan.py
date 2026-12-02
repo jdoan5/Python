@@ -106,7 +106,7 @@ def test_unconfirmed_swaps_are_never_listed(world) -> None:
 def test_a_reference_section_is_shown_whole(world) -> None:
     doc, index, by_id, *_ = world
     (sec,) = reference_sections([TARGET], by_id, index)
-    assert sec.text.startswith("## Raise one") and "Use `HTTPException` in a dependency too." in sec.text
+    assert sec.text.startswith("## Raise one") and "Use `HTTPException` inside a dependency function too." in sec.text
     with pytest.raises(ValueError, match="doesn't have"):
         reference_sections(["tutorial/errors#nope"], by_id, index)
 

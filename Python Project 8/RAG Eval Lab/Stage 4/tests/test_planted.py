@@ -23,7 +23,7 @@ Intro text about errors.
 
 Raise `HTTPException` with `status_code=404` to return a not-found error.
 
-The `detail` you pass becomes the JSON body.
+The `detail` you pass becomes the JSON body of the response.
 
 ```python
 raise HTTPException(status_code=404, detail="Item not found")
@@ -31,7 +31,7 @@ raise HTTPException(status_code=404, detail="Item not found")
 # the client sees {"detail": "Item not found"}
 ```
 
-Use `HTTPException` in a dependency too.
+Use `HTTPException` inside a dependency function too.
 
 ## Custom headers { #custom-headers }
 
@@ -87,7 +87,7 @@ def test_a_lexical_swap_comes_from_the_rest_of_the_same_section(world) -> None:
                            TARGET, corpus, index)
     assert len(found) == 1
     c = found[0]
-    assert c.section == TARGET and c.texts == ("Use `HTTPException` in a dependency too.",)
+    assert c.section == TARGET and c.texts == ("Use `HTTPException` inside a dependency function too.",)
     assert c.unit == "U1" and c.claim.startswith("Raise")
 
 
@@ -96,7 +96,7 @@ def test_a_topical_swap_shares_no_name_and_falls_back_to_a_lower_graded_section(
     ans = answer_of(docs, "Raise `HTTPException` with `status_code=404` to return a not-found error.", 0, 1)
     c = candidates_for("swap-topical", "hhr-4.8k-med", "q1", "r" + "a" * 56 + "s00", ans, docs, GRADES, TARGET,
                        corpus, index)[0]
-    assert c.section == TARGET and c.texts == ("The `detail` you pass becomes the JSON body.",)
+    assert c.section == TARGET and c.texts == ("The `detail` you pass becomes the JSON body of the response.",)
     # With `detail` among its names, nothing else in the section is free of them: the swap comes from a
     # grade-0 or grade-1 section on the same page.
     ans = answer_of(docs, "Raise `HTTPException`; its `detail` becomes the body.", 0, 2)
@@ -104,6 +104,63 @@ def test_a_topical_swap_shares_no_name_and_falls_back_to_a_lower_graded_section(
                        corpus, index)[0]
     assert c.section in ("tutorial/errors#handlers", "tutorial/errors#errors")
     assert not any(n in c.texts[0] for n in ("HTTPException", "detail"))
+
+
+FRAGMENTS = """\
+# Errors { #errors }
+
+How FastAPI reports errors to the clients that call your API.
+
+## Raise one { #raise-one }
+
+Raise `HTTPException` with `status_code=404` to return a not-found error.
+
+/// tip
+
+The `detail` you pass becomes the JSON body of the response.
+
+///
+
+or
+
+/// note
+
+A dependency can raise the same exception before your path operation runs.
+
+///
+"""
+
+
+def test_a_swap_block_must_be_big_enough_to_state_a_claim() -> None:
+    # A logged deviation (README.md, 2026-12-02). The cleaner makes an admonition's label a block of its own
+    # ("**Tip**", "**Note**"), and a connective such as "or" can be a paragraph. With no floor they qualified as
+    # near-misses, though they can't state anything. A swap block now needs params.CODE_GATE_MIN_CHARS (40)
+    # non-whitespace characters; the blocks keep their sha256 order, so the first big-enough one is taken.
+    from raglab import params
+    from raglab.planted import _by_hash, claim_sized, draw_order, section_blocks
+
+    assert params.CODE_GATE_MIN_CHARS == 40
+    assert not claim_sized("or") and not claim_sized("**Tip**") and not claim_sized("x\n" * 39)
+    assert claim_sized("x" * 40) and claim_sized(" ".join("x" * 40))  # whitespace doesn't count
+    doc = make_doc(FRAGMENTS, "tutorial/errors")
+    index = SectionIndex([doc])
+    corpus = {doc.doc_id: doc}
+    ref = index.get(TARGET)
+    docs = window_documents([(doc.doc_id, ref.start, ref.end)], corpus, index)
+    grades = {TARGET: 2, "tutorial/errors#errors": 0}
+    blocks = section_blocks(doc, ref)
+    assert {"**Tip**", "or", "**Note**"} <= {t for _, _, t in blocks}  # made the way the corpus's are
+    ans = answer_of(docs, "Raise `HTTPException` with `status_code=404` to return a not-found error.", 0, 1)
+    rivals = [(doc.doc_id, s, e, TARGET) for s, e, t in blocks if "HTTPException" not in t]  # uncited, topical
+    fragment_first = 0
+    for letter in "abcdefgh":
+        answered = "r" + letter * 56 + "s00"
+        (c,) = candidates_for("swap-topical", "hhr-4.8k-med", "q1", answered, ans, docs, grades, TARGET, corpus,
+                              index)
+        in_order = [doc.text[s:e] for _, s, e, _ in _by_hash(draw_order("swap-topical", answered, "U1"), rivals)]
+        assert c.section == TARGET and c.texts == (next(t for t in in_order if claim_sized(t)),)
+        fragment_first += not claim_sized(in_order[0])
+    assert fragment_first  # without the floor, some of these draws would have shown a fragment
 
 
 def test_a_cross_section_plant_takes_the_other_grade_2_block_sharing_most_names(world) -> None:
@@ -140,7 +197,7 @@ def test_the_planted_request_changes_only_that_units_excerpts(world) -> None:
     planted = excerpts(ans, docs, planted_excerpts(swap))
     assert planted["U2.E1"] == plain["U2.E1"] and planted["U1.E1"] != plain["U1.E1"]
     body = support_body("q?", ans, docs, 1000, planted=planted_excerpts(swap))
-    assert "Use `HTTPException` in a dependency too." in body["messages"][0]["content"][0]["text"]
+    assert "Use `HTTPException` inside a dependency function too." in body["messages"][0]["content"][0]["text"]
     with pytest.raises(ValueError, match="doesn't have"):
         excerpts(ans, docs, {"U9": ["x"]})
 
