@@ -1,0 +1,9 @@
+{
+  "rule": "a code fence glued to the end of a line of text, as in \"... for an `item` parameter: ```python\", opens a code unit when a later line closes it, and the text before it stays prose",
+  "answers": [
+    "rd94886f6ffdf8f9a45128d2020cff2b828549e36f2d7ba403d8ca91fs00 (timing probe, p06, hhr-4.8k-off)"
+  ],
+  "reason": "In that answer the opening fence followed a sentence on the same line and a later line closed it. A fence opened only at a line's start, so the cited code was cut as prose, and its closing fence opened a code unit that swallowed the next cited sentence and the JSON block after it. Judged on the pilot's answers alone: of the 185, only this answer's units change (10 become 11, cut correctly); no judged answer, code-gate outcome or rule 2 number changes (code units 6 of 81 cited; units of 40 or more characters 85 of 148 in hhr and 29 of 62 in baseline). A glued fence that no later line closes, seen once in rule 2's answers, is left as it was, since opening it would swallow the rest of that answer.",
+  "commit": "37574848fb5503e8d8fa049e04e7626fc653e2fd",
+  "date": "2026-12-03"
+}

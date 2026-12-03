@@ -19,7 +19,9 @@ output is [pilot/REPORT.md](pilot/REPORT.md), with the same content in
   and it caught all 12 planted swaps;
 - under `answer-v1`, supported-correct (SC), the primary metric, was 0 for
   every pilot answer judged at medium effort: nearly every answer left a claim
-  uncited. Rule 2 called for the answer prompt's one allowed fix.
+  uncited. Rule 2 called for the answer prompt's one allowed fix;
+- one pilot answer showed the unit splitter cutting code as prose, and rule 7's
+  one allowed fix was made (below).
 
 ### The answer prompt's fix (rule 2)
 
@@ -56,6 +58,25 @@ frozen, names `answer-v1`. The plan asks for the fix and its reason in
 `pilot/REPORT.md`; `pilot report` writes the prompt's name and rule 2's four
 grounds there, and this section describes the change.
 
+### The unit splitter's fix (rule 7)
+
+In the timing probe's answer to `p06` (`hhr-4.8k-off`), Haiku wrote "for an
+`item` parameter:" and the opening code fence on the same line, with the code
+and its closing fence on the lines below. The splitter opened a fence only at
+the start of a line, so it cut the cited code as prose, and the closing fence
+then opened a code unit that swallowed the next cited sentence and the JSON
+block after it. Since commit `37574848`, a fence glued to the end of a line of
+text opens a code unit when a later line closes it, and the text before it
+stays prose (`units._glued_fence`, tested in `tests/test_units.py`).
+
+As rule 7 asks, the fix was judged on the pilot's answers alone. Of the 185,
+only that answer's units change: its 10 units become 11, cut correctly. No
+judged answer, code-gate outcome or rule 2 number changes. A glued fence that
+no later line closes, seen once among rule 2's answers, is left as it was:
+opening it would swallow the rest of that answer. The record is
+[`pilot/splitter-fix.json`](pilot/splitter-fix.json), and `pilot report` writes
+it into [pilot/REPORT.md](pilot/REPORT.md).
+
 ### Checks against the Console
 
 The plan compares the ledger with the Console's cost page after the smoke
@@ -83,6 +104,7 @@ authorization was given on 2026-12-02. Dates and times are US Eastern
 | 2026-12-02. Fixed after freeze point 1: token counting waits out transient failures. `plan4.count_one`, which `count_all` calls, waits as long as a 429's `retry-after` asks (a minute without one), up to 10 times per count, and retries a server error or a dropped connection after the runner's backoff (2, 4, 8, 16, 32 seconds); before, any of these stopped the command. `llm.retry_after_seconds` reads `retry-after` leniently (seconds or an HTTP date; a value that can't be read, isn't finite or isn't positive gives the caller's default wait; capped at 300 seconds). Every counting wait, and progress on counts of 100 or more distinct requests, is printed by `gen plan --count`, `gen submit`, `gen smoke`, `gen timing` and `judge submit`. Changed: `raglab/plan4.py`, `raglab/llm.py`, `raglab/cli4.py`, `raglab/cli4_judge.py`; tests added in `tests/test_plan4.py`, `tests/test_runner.py` and `tests/test_cli4.py`, including one that checks every count finishes before the first reservation. Nothing else under `raglab/` changed between `a6b3acc0` and this fix's commit, `1572ed23`. | The pilot's first `gen submit` began counting the 120 distinct bodies of its 132 batch requests (each question's two `hhr-4.8k-med` samples share one), one call per body back to back, and the organization's limit of 100 count requests a minute refused it (HTTP 429). No billed request had been reserved or sent: counting comes first, and it is free. The SDK's own retries are off so that every billed attempt passes through the ledger; the runner already waited out rate limits on standard calls, but counting had no such wait. A `retry-after` that wasn't a plain number would have made a never-billed 429 on a standard call look like an interrupted send, left counted at its bound. | none on link 1's difference or verdict: a count is never billed, the counts are the same numbers, and no request, response, price or score changes. |
 | 2026-12-02. A smoke check made late. The smoke test includes "the ledger matches the Console", and the pilot's batches wait for the smoke test. The checks `gen smoke` makes passed at 00:20 (`pilot/SMOKE.json`), but the Console wasn't checked before `gen submit --set pilot` sent the batches at 09:30, nor before `gen timing` began at 12:28. It was checked after the pilot's generation, before pilot judging, and they match: the Console's cost page, for the whole organization over the last 30 days (data as of 18:01), shows $0.12, and the ledger's 185 settled calls come to $0.117, which rounds to $0.12 (the page shows whole cents). | Missed: `gen smoke` ends by asking for it ("check the Console shows the same"), but only its coded checks gate `gen submit` and `gen timing`, so the batches went ahead without it. | none on link 1's difference or verdict: the check compares the ledger's spend with the Console's; it changes no request, answer or score. |
 | 2026-12-02. Changed after freeze point 1: a near-miss swap's block must be big enough to state a claim, at least `params.CODE_GATE_MIN_CHARS` (40) non-whitespace characters (`planted.claim_sized`, applied in `planted.swap_block`; note 1 below). The pilot's swaps were rebuilt (`pilot/candidates.json`: the same 31, 7 with a new block) and checked again blind: the same 30 of 31 are confirmed (note 4). | The plan takes, "among qualifying blocks, the first in sha256 order", and sets no size, and the corpus's cleaning and block splitting leave admonition labels ("**Tip**", "**Note**") and lone connectives ("or") as blocks of their own. A fragment states nothing, so a judge catches it for free, and a gate that counts it passes without testing the judge. 5 of the pilot's 31 swap candidates were fragments (notes 2 and 3). The change breaks the plan's rule "No pilot result changes a test, a metric or a decision rule" (note 6). | Swaps never enter link 1's scores, but they feed two rules that reach link 1 (note 5). Through part 1 of the instrument check, only the wording of a supported verdict can change, most likely toward "not confirmed by the instrument check". Through pilot rule 3 and the scope rule, nothing changes at the plan's central projection, but where the budget would have sent golden judging to low effort, link 1's difference, and so its verdict, can move either way. |
+| 2026-12-03. Changed after freeze point 1, as pilot rule 7 allows once: the unit splitter opens a code fence glued to the end of a line of text when a later line closes it (`raglab/units.py`, with a test in `tests/test_units.py`; commit `37574848`; recorded in `pilot/splitter-fix.json`). It is a planned change, listed here because it changes frozen code. | One pilot answer showed the splitter cutting cited code as prose (see "The unit splitter's fix (rule 7)" above). | none on the pilot's results: only that answer's units change, and no verdict, code-gate outcome or rule 2 number does. Golden answers are cut by the fixed splitter, so an answer that glues a fence to a sentence is scored with its code as one code unit instead of cut into prose. That can move link 1's difference either way, but only through such answers, and `answer-v2` asks for every fence at the start of its own line. |
 
 Because an authorization lapses when HEAD moves, the pilot was authorized a
 second time, at the commit that carries the counting entry. Freeze point 1
