@@ -196,10 +196,40 @@ def test_a_gate_never_passes_on_one_arm_alone_and_only_plain_supported_gets_the_
                                    sc, sc, (-0.05, 0.08))
     assert ok["passes"] and not missing_arm["parts"]["near_miss_swaps"]
     qualified = "supported, sensitive to 3 unjudged answers"
-    assert stated_verdict(qualified, ok) == qualified  # the table's Supported rows are for plain "supported" only
+    assert stated_verdict(qualified, ok) == qualified  # the table's passing row is for plain "supported" only
 
 
 def test_link_1_names_the_primary_metric():
     base, hhr = _clear_win()
     out = confirmatory(questions(), arms(arm(base), arm(hhr)))
     assert out["chain"][0]["metric"] == "supported_correct"
+
+
+def test_link_2_pairs_bm25s_one_run_with_hhrs_run_1():
+    # PLAN.md, "Scores": the arms always have the same number of judged runs, and bm25 has one.
+    import pytest
+
+    rng = np.random.default_rng(5)
+    base = (rng.random((N, 2)) < 0.3).astype(float)
+    hhr = (rng.random((N, 2)) < 0.6).astype(float)
+    assert hhr[:, 0].mean() != hhr.mean()  # the runs differ, so pairing with their mean would show
+    link2 = confirmatory(questions(), arms(arm(base), arm(hhr), bm25=arm(hhr[:, 0])))["chain"][1]
+    assert link2["delta"] == 0 and link2["judged_runs"] == 1
+    with pytest.raises(ValueError, match="more judged runs than hhr"):
+        confirmatory(questions(), arms(arm(base[:, :1]), arm(hhr[:, :1]), bm25=arm(hhr)))
+
+
+def test_a_failing_check_is_worded_for_a_qualified_supported_too():
+    # PLAN.md, the instrument check's table: "Supported | fails" covers a qualified verdict; only the passing row
+    # is limited to an unqualified one.
+    sc = [1, 0, 1, 1, 0, 0] * 4
+    failing = instrument_check({"hhr-4.8k-med": (10, 10), "base-4.8k-med": (7, 10)},
+                               {"plant-cross": (10, 10), "plant-shape": (9, 10)}, sc, sc, (-0.05, 0.08))
+    assert [name for name, ok in failing["parts"].items() if not ok] == ["near_miss_swaps"]
+    assert stated_verdict("supported, sensitive to 3 unjudged answers", failing) == (
+        "supported on the Opus judges' grades, sensitive to 3 unjudged answers, not confirmed by the instrument "
+        "check (near_miss_swaps failed)")
+    assert stated_verdict("supported", failing) == (
+        "supported on the Opus judges' grades, not confirmed by the instrument check (near_miss_swaps failed)")
+    assert stated_verdict("contradicted, sensitive to 2 unjudged answers", failing) == \
+        "contradicted, sensitive to 2 unjudged answers"

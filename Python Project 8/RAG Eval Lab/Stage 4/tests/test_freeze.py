@@ -87,3 +87,19 @@ def test_a_stale_origin_ref_is_refused(stage: Path, tmp_path: Path) -> None:
         require(1, "the pilot", stage, FILES)
     git(stage.parents[1], "fetch", "origin")
     require(1, "the pilot", stage, FILES)
+
+
+def test_the_freeze_points_list_every_file_the_plan_puts_in_them() -> None:
+    # PLAN.md, "Freeze points": freeze point 2 holds answer-v2 if rule 2 called for it and the splitter record if
+    # rule 7 did (the pilot report says which); freeze points 3 and 5 hold their sealed stores.
+    import json
+
+    from raglab.freeze import FREEZE_POINTS, STAGE
+
+    report = json.loads((STAGE / "pilot" / "REPORT.json").read_text(encoding="utf-8"))
+    assert (report["answer_prompt"] == "answer-v2.md") == ("prompts/answer-v2.md" in FREEZE_POINTS[2])
+    assert (report["rule7_splitter_fix"] is not None) == ("pilot/splitter-fix.json" in FREEZE_POINTS[2])
+    assert "store/generation/generation.jsonl.gz" in FREEZE_POINTS[3]
+    assert "store/judging/judging.jsonl.gz" in FREEZE_POINTS[5]
+    every = [f for files in FREEZE_POINTS.values() for f in files]
+    assert len(every) == len(set(every))  # a file belongs to one freeze point

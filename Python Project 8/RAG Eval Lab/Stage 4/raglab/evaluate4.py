@@ -106,7 +106,12 @@ def confirmatory(questions: Sequence, arms: Mapping[str, ArmScores], reference_c
             link1["verdict"] += ", sensitive to the reference top-up"
     chain = [link1]
     if bm25_name in arms:
-        link2 = _test(questions, _per_question(arms[bm25_name].sc), _per_question(hhr.sc))
+        bm25 = arms[bm25_name]
+        if bm25.runs > hhr.runs:
+            raise ValueError("link 2's bm25 arm has more judged runs than hhr")
+        # "The arms always have the same number" of runs: bm25 has one, so hhr's run 1 is its pair.
+        link2 = _test(questions, _per_question(bm25.sc), _per_question(hhr.sc[:, :bm25.runs]))
+        link2["judged_runs"] = bm25.runs
         link2["tested"] = bool(link1["significant"])
         if not link2["tested"]:
             link2["verdict"] = "not reached: link 1 was not significant, so this is exploratory"
@@ -258,12 +263,17 @@ def lenient(sc_on_no_windows: Sequence[int]) -> dict:
 
 def stated_verdict(link1_verdict: str, check: Mapping) -> str:
     """How the README words link 1 (PLAN.md, the instrument check's table). The bias line is printed beside it
-    whatever the outcome: a passing check never reads as confirming the absence of an arm-specific error."""
-    if link1_verdict != "supported":
-        return link1_verdict  # anything else, a qualified "supported, sensitive to ..." included, stands as it is
+    whatever the outcome: a passing check never reads as confirming the absence of an arm-specific error.
+
+    The table's passing row is for an unqualified "supported" alone; its failing row is for every "supported", so a
+    qualified one ("supported, sensitive to ...") keeps its qualifier and still says the check failed.
+    """
+    if not link1_verdict.startswith("supported"):
+        return link1_verdict  # anything else stands as it is
     if check["passes"]:
-        return link1_verdict + " (no gross judge error found)"
+        return link1_verdict + " (no gross judge error found)" if link1_verdict == "supported" else link1_verdict
     failed = ", ".join(name for name, ok in check["parts"].items() if not ok)
     if check["kappa"] is None:
         failed += " (kappa not computable)"
-    return f"{link1_verdict} on the Opus judges' grades, not confirmed by the instrument check ({failed} failed)"
+    qualifier = link1_verdict[len("supported"):]
+    return f"supported on the Opus judges' grades{qualifier}, not confirmed by the instrument check ({failed} failed)"

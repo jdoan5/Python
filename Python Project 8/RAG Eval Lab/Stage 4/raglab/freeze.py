@@ -23,13 +23,16 @@ STAGE = Path(__file__).resolve().parents[1]
 FREEZE_POINTS: dict[int, tuple[str, ...]] = {
     1: ("PLAN.md", "pilot/questions.yaml", "pilot/labels.json", "pilot/sufficiency.json", "pilot/keys.json",
         "pilot/requests.jsonl"),
+    # The pilot's rule 2 called for answer-v2 and its rule 7 for the splitter fix, so both records are here.
     2: ("pilot/REPORT.md", "pilot/REPORT.json", "plan/requests.jsonl", "../golden/v3.yaml",
-        "../golden/v3-sufficiency.json", "../golden/v3-keys.json", "../golden/v3-provenance.json"),
-    3: ("store/generation/SEALED.json", "store/generation/ledger.jsonl", "store/generation/authorizations.json",
-        "human/draw.json"),
+        "../golden/v3-sufficiency.json", "../golden/v3-keys.json", "../golden/v3-provenance.json",
+        "prompts/answer-v2.md", "pilot/splitter-fix.json"),
+    3: ("store/generation/SEALED.json", "store/generation/generation.jsonl.gz", "store/generation/ledger.jsonl",
+        "store/generation/authorizations.json", "human/draw.json"),
     4: ("human/grades.json", "plan/judge-requests.jsonl", "plan/scope.json", "../golden/v3-cited.yaml",
         "../golden/v3-checks.json", "../golden/v3-rekeys.json"),
-    5: ("store/judging/SEALED.json", "store/judging/ledger.jsonl", "store/judging/authorizations.json"),
+    5: ("store/judging/SEALED.json", "store/judging/judging.jsonl.gz", "store/judging/ledger.jsonl",
+        "store/judging/authorizations.json"),
 }
 
 
