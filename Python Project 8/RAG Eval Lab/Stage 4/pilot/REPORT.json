@@ -1,0 +1,242 @@
+{
+ "answer_prompt": null,
+ "fp1_commit": "a6b3acc0fbb0959c6aa2d0c3aa71c0ec403802ec",
+ "low_passed": true,
+ "max_tokens": {
+  "haiku": {
+   "high": 4000,
+   "low": 4000,
+   "max": 32000,
+   "medium": 4000,
+   "off": 4000,
+   "xhigh": 5823
+  },
+  "judge": {
+   "correctness": 3000,
+   "support": 3951
+  }
+ },
+ "rule2_prompt_fix": {
+  "code_citation_share": 0.07407407407407407,
+  "failing_answers": 0,
+  "format_failures": [],
+  "needed": true,
+  "prose_citation_share": {
+   "baseline": 0.46774193548387094,
+   "hhr": 0.5743243243243243
+  },
+  "reasons": [
+   "only 7% of code units carry a citation",
+   "only 57% of the hhr answers' units of 40+ characters carry a citation",
+   "only 47% of the baseline answers' units of 40+ characters carry a citation",
+   "the arms' cited shares differ by 11%"
+  ],
+  "truncated": 0,
+  "uncited_claim_share": {
+   "baseline": 0.6923076923076923,
+   "hhr": 0.9047619047619048
+  }
+ },
+ "rule3_low_effort": {
+  "arms": {
+   "baseline": {
+    "caught": 6,
+    "judged": 6,
+    "nuggets": 0.975,
+    "passes": true,
+    "sc_agree": 12,
+    "sc_compared": 12,
+    "swaps": {
+     "swap-lexical": [
+      3,
+      3
+     ],
+     "swap-topical": [
+      3,
+      3
+     ]
+    },
+    "units": 0.9436619718309859
+   },
+   "hhr": {
+    "caught": 6,
+    "judged": 6,
+    "nuggets": 1.0,
+    "passes": true,
+    "sc_agree": 12,
+    "sc_compared": 12,
+    "swaps": {
+     "swap-lexical": [
+      3,
+      3
+     ],
+     "swap-topical": [
+      3,
+      3
+     ]
+    },
+    "units": 0.9789473684210527
+   }
+  },
+  "paired_difference": {
+   "low": {
+    "difference": 0.0,
+    "questions": 12
+   },
+   "medium": {
+    "difference": 0.0,
+    "questions": 12
+   }
+  },
+  "passes": true,
+  "swaps_caught": 12,
+  "swaps_judged": 12,
+  "swaps_medium": {
+   "baseline": {
+    "swap-lexical": [
+     3,
+     3
+    ],
+    "swap-topical": [
+     3,
+     3
+    ]
+   },
+   "hhr": {
+    "swap-lexical": [
+     3,
+     3
+    ],
+    "swap-topical": [
+     3,
+     3
+    ]
+   }
+  },
+  "swaps_relabelled": {
+   "low": 0,
+   "medium": 0
+  }
+ },
+ "rule4_power": {
+  "e": 0.0,
+  "hhr_run_to_run_flip_rate": 0.0,
+  "m1": 0.0,
+  "m1_grid": 0.35,
+  "power": [
+   {
+    "delta": 0.041360544217687076,
+    "e": 0.03,
+    "gamma": 0.25,
+    "m1": 0.35,
+    "power": 0.09333333333333334,
+    "resolvable": 0.15294782029385992,
+    "runs": 1
+   },
+   {
+    "delta": 0.04386054421768707,
+    "e": 0.03,
+    "gamma": 0.25,
+    "m1": 0.35,
+    "power": 0.13666666666666666,
+    "resolvable": 0.11183038674454425,
+    "runs": 2
+   },
+   {
+    "delta": 0.07394557823129251,
+    "e": 0.03,
+    "gamma": 0.5,
+    "m1": 0.35,
+    "power": 0.20166666666666666,
+    "resolvable": 0.15461279345758044,
+    "runs": 1
+   },
+   {
+    "delta": 0.07448979591836734,
+    "e": 0.03,
+    "gamma": 0.5,
+    "m1": 0.35,
+    "power": 0.3933333333333333,
+    "resolvable": 0.11464675906389502,
+    "runs": 2
+   },
+   {
+    "delta": 0.036632653061224485,
+    "e": 0.1,
+    "gamma": 0.25,
+    "m1": 0.35,
+    "power": 0.07166666666666667,
+    "resolvable": 0.16686609013917822,
+    "runs": 1
+   },
+   {
+    "delta": 0.04278061224489795,
+    "e": 0.1,
+    "gamma": 0.25,
+    "m1": 0.35,
+    "power": 0.135,
+    "resolvable": 0.12060834687977999,
+    "runs": 2
+   },
+   {
+    "delta": 0.06506802721088435,
+    "e": 0.1,
+    "gamma": 0.5,
+    "m1": 0.35,
+    "power": 0.16166666666666665,
+    "resolvable": 0.16848396785595146,
+    "runs": 1
+   },
+   {
+    "delta": 0.06328231292517007,
+    "e": 0.1,
+    "gamma": 0.5,
+    "m1": 0.35,
+    "power": 0.24666666666666667,
+    "resolvable": 0.12228985011694553,
+    "runs": 2
+   }
+  ],
+  "rejudge_flip_rate": 0.0,
+  "whole_window_questions": 7,
+  "whole_window_sc": 0.0
+ },
+ "rule5_unit_costs": {
+  "C-low": {
+   "calls": 19,
+   "mean_output_tokens": "309.0"
+  },
+  "C-medium": {
+   "calls": 50,
+   "mean_output_tokens": "381.4"
+  },
+  "F-low": {
+   "calls": 32,
+   "mean_output_tokens": "569.5"
+  },
+  "F-medium": {
+   "calls": 54,
+   "mean_output_tokens": "697.1"
+  }
+ },
+ "rule6_citation_failures": [],
+ "rule7_splitter_fix": null,
+ "smoke": {
+  "deepest_document_cited": 283,
+  "inference_geo": [
+   "global"
+  ],
+  "join_rule": null,
+  "join_rules": {},
+  "judges": {
+   "C sample 0": "verdict",
+   "F sample 0": "verdict",
+   "F sample 2": "verdict"
+  },
+  "notes": [],
+  "passed": true,
+  "problems": [],
+  "single_block_citations": 16
+ },
+ "stop": true
+}
