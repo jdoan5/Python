@@ -3,6 +3,72 @@
 In progress. The pre-registered plan is [PLAN.md](PLAN.md); the results, the
 tables and the chart land here when the stage is done.
 
+## The pilot
+
+The pilot is finished. It made 185 generation calls (Claude Haiku 5.5, $0.117)
+on 2026-12-02 and 155 judge calls (Claude Opus 5.5, $1.605) from 2026-12-02 to
+2026-12-03: $1.72 in all, against its $6.50 cap. Pilot judging was authorized
+at commit `737ca3da` and ran to its end with no commit in between. `pilot
+report`, which makes no API call, applied the plan's seven pilot rules; its
+output is [pilot/REPORT.md](pilot/REPORT.md), with the same content in
+`pilot/REPORT.json`. In brief:
+
+- every citation in every pilot answer mapped to its documents (rule 6);
+- low judge effort passed rule 3: in each arm it agreed with medium effort on
+  12 of 12 SC verdicts, 94-98% of unit labels and 98-100% of nugget labels,
+  and it caught all 12 planted swaps;
+- under `answer-v1`, supported-correct (SC), the primary metric, was 0 for
+  every pilot answer judged at medium effort: nearly every answer left a claim
+  uncited. Rule 2 called for the answer prompt's one allowed fix.
+
+### The answer prompt's fix (rule 2)
+
+Under `answer-v1`, only 7% of code units, and 57% (hhr) and 47% (baseline) of
+units of 40 or more non-whitespace characters, carried a citation: an 11-point
+gap between the arms, where rule 2 asks for at least 90% and at most 10
+points. No answer failed a format check and none was truncated. The pilot's
+answers show why: Haiku 5.5 cites the way it quotes. It attaches a citation to
+a sentence it copies from a passage, and leaves uncited its own sentences (a
+direct answer, a bare "Yes." or "No.", a restatement before a quote, an
+inference, a lead-in to code), its statements of what the documents don't
+cover, and the code it copies: 77 of the 81 code blocks were copied from the
+documents, but the citations sat on the sentences around the code, not on the
+code.
+
+[`prompts/answer-v2.md`](prompts/answer-v2.md) keeps `answer-v1`'s rules and
+almost all of its wording, and changes three rules:
+- rule 2: a citation covers only the text it is attached to, so each statement
+  needs one, the model's own wording included, and a Yes or No goes in the
+  same sentence as its cited reason;
+- rule 3: copied code appears once, cited on the code block itself, with each
+  fence at the start of its own line; a cited sentence or note beside the code
+  doesn't cite the code;
+- rule 5: the sentence on what the documents don't cover cites the passage it
+  rests on, if there is one.
+
+It asks for no less code, no shorter answers and no fewer statements of what
+is missing, and abstaining doesn't change. No billed call could try it before
+freeze point 2, so its effect shows first in the golden answers' judge-free
+metrics. Even if Haiku follows it fully, the baseline's share will probably
+stay under 90%, because its small windows leave statements of absence that no
+passage backs. Golden generation uses `answer-v2` wherever PLAN.md, which is
+frozen, names `answer-v1`. The plan asks for the fix and its reason in
+`pilot/REPORT.md`; `pilot report` writes the prompt's name and rule 2's four
+grounds there, and this section describes the change.
+
+### Checks against the Console
+
+The plan compares the ledger with the Console's cost page after the smoke
+test, after the pilot and at the end. The page shows the organization's spend
+by UTC day, in whole cents. Times are US Eastern.
+
+| check | Console | ledger |
+|---|---|---|
+| after the generation smoke test; made late, after the pilot's generation (see the deviations below) | $0.12 | $0.117 |
+| after the judge smoke test, 2026-12-02, before the pilot's judge batches; data as of 23:56 | $0.19: Haiku 5.5 $0.12 (Dec 2), Opus 5.5 $0.07 (Dec 3); $0.19 with only this project's workspace | $0.117 + $0.0725 = $0.1895 |
+| after the pilot, 2026-12-03; data as of 15:01 | $1.72: Haiku 5.5 $0.12 (Dec 2), Opus 5.5 $1.60 (Dec 3) | 185 calls, $0.117 (Dec 2) + 155 calls, $1.605 (Dec 3) = $1.722 |
+| at the end | due after golden judging | |
+
 ## Deviations from the plan
 
 The plan asks for every change to it, or to frozen code, after freeze point 1,

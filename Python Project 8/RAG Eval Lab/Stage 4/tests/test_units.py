@@ -213,3 +213,27 @@ def test_a_list_number_after_a_sentence_on_the_same_line_numbers_what_follows(se
 
     assert units("1. First. 2. Second.") == ["1. First.", "2. Second."]
     assert units("Do this. 3. Then that.") == ["Do this.", "3. Then that."]
+
+
+def test_a_fence_glued_to_a_line_of_text_opens_only_when_a_later_line_closes_it(setup) -> None:
+    # Pilot rule 7's one fix (pilot/splitter-fix.json): "...: ```python", then code, then a closing fence.
+    _, _, docs = setup
+
+    def units(text):
+        a = parse_reply(message([{"type": "text", "text": text, "citations": None}]), docs)
+        return [(u.text, u.is_code) for u in a.units]
+
+    code = "raise HTTPException(status_code=404)"
+    assert units(f"Raise it with a status code: ```python\n{code}\n```\nThe client gets JSON.") == [
+        ("Raise it with a status code:", False), (f"```python\n{code}\n```", True), ("The client gets JSON.", False)]
+    assert units(f"Raise it: ~~~\n{code}\n~~~") == [("Raise it:", False), (f"~~~\n{code}\n~~~", True)]
+    # No later line closes it: the line stays prose, as before the fix.
+    assert units(f"Raise it: ```python\n{code}") == [("Raise it: ```python", False), (code, False)]
+    # A shorter closing run doesn't close it (the lone run left over has no letter, so it is no unit).
+    assert units(f"Raise it: ````python\n{code}\n```") == [("Raise it: ````python", False), (code, False)]
+    # Inline code, a run with more than one word after it, or a run inside the sentence is not a fence.
+    assert units(f"Use ```js``` here.\n```\n{code}\n```") == [("Use ```js``` here.", False),
+                                                              (f"```\n{code}\n```", True)]
+    assert units(f"Raise it: ```python title\n{code}\n```") == [("Raise it: ```python title", False),
+                                                               (code, False)]
+    assert units(f"Write ``` to open a fence.\n{code}") == [("Write ``` to open a fence.", False), (code, False)]

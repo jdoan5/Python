@@ -1,5 +1,5 @@
 {
- "answer_prompt": null,
+ "answer_prompt": "answer-v2.md",
  "fp1_commit": "a6b3acc0fbb0959c6aa2d0c3aa71c0ec403802ec",
  "low_passed": true,
  "max_tokens": {
@@ -238,5 +238,5 @@
   "problems": [],
   "single_block_citations": 16
  },
- "stop": true
+ "stop": false
 }

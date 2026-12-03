@@ -2,8 +2,6 @@
 
 Freeze point 1: commit `a6b3acc0fbb0959c6aa2d0c3aa71c0ec403802ec`. Every rule below was fixed there (PLAN.md, "The pilot"); none changes a test, a metric or a decision rule.
 
-**The stage is stopped:** rule 2 calls for a prompt fix: write prompts/answer-v2.md, log why, and run the report again
-
 ## Rule 1: max_tokens for golden requests
 
 | calls | max_tokens |
@@ -19,7 +17,7 @@ Freeze point 1: commit `a6b3acc0fbb0959c6aa2d0c3aa71c0ec403802ec`. Every rule be
 
 ## Rule 2: the answer prompt
 
-Prompt for golden generation: `None`.
+Prompt for golden generation: `answer-v2.md`.
 Fix needed: yes (only 7% of code units carry a citation; only 57% of the hhr answers' units of 40+ characters carry a citation; only 47% of the baseline answers' units of 40+ characters carry a citation; the arms' cited shares differ by 11%). Answers failing a format check: 0 (one is allowed); truncated: 0.
 Cited share of 40+ character units: hhr 57%, baseline 47%; code units 7%.
 Uncited units F labels claims: hhr 90%, baseline 69%.
