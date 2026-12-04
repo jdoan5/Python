@@ -642,3 +642,8 @@ def eval_cost_chart(
 from raglab import cli4  # noqa: E402
 
 cli4.register(app)
+
+# The hand-graded check (raglab/cli4_human.py): the grading sheet, its dry run and the grades' import.
+from raglab import cli4_human  # noqa: E402
+
+app.add_typer(cli4_human.human_app, name="human")

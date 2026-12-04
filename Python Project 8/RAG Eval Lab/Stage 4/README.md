@@ -90,6 +90,18 @@ by UTC day, in whole cents. Times are US Eastern.
 | after the pilot, 2026-12-03; data as of 15:01 | $1.72: Haiku 5.5 $0.12 (Dec 2), Opus 5.5 $1.60 (Dec 3) | 185 calls, $0.117 (Dec 2) + 155 calls, $1.605 (Dec 3) = $1.722 |
 | at the end | due after golden judging | |
 
+## Planned work
+
+The plan leaves some code for after freeze point 1 ("Code written after
+freeze point 1, as planned work"). Each piece applies rules the plan already
+fixes and lands with its tests before the data it reads exists. It is not a
+deviation, so it is logged here with the date it was pushed, apart from the
+deviations below.
+
+| pushed | piece | the plan wants it |
+|---|---|---|
+| 2026-12-04 | The grading sheet. `raglab/sheet.py` builds it from the page template `raglab/sheet.html` as one offline file: the page loads nothing and sends nothing, and it never shows which pipeline wrote an answer. `human practice` writes the dry run's sheet of 4 practice answers. `human import` checks the two sittings' exports and writes `human/dry-run.json` or `human/grades.json` (`raglab/cli4_human.py`, `raglab/grades.py`). The exports are not committed, only their SHA-256s. An answer with nothing to grade (refused, empty, truncated or errored) stays on the sheet, showing only its status, and gets null labels. Sitting 2, which shows the key and the reference, opens only after sitting 1 is finished. | before the pilot's dry run |
+
 ## Deviations from the plan
 
 The plan asks for every change to it, or to frozen code, after freeze point 1,

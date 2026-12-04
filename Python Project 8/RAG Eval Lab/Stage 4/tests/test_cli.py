@@ -138,7 +138,7 @@ def test_every_command_verifies_the_corpus_before_using_it(home):
     (home / "data" / "corpus" / "fastapi-0.1.0" / "docs" / "index.md").write_text("# Edited\n", encoding="utf-8")
     result = run("search", "anything")
     assert result.exit_code == 1
-    assert "does not match corpus.lock.json" in result.output
+    assert "does not match corpus.lock.json" in " ".join(result.output.split())  # Rich wraps a long path
 
 
 # ---------------------------------------------------------------- Stage 2: golden set and evaluation

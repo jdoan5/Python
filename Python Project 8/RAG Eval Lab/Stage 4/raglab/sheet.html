@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{csp}}">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grading sheet</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #d6d6d9; --card: #f6f6f7;
+  --accent: #1f5fbf; --accent-fg: #ffffff; --warn-bg: #fff3c4; --warn-fg: #4d3a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121315; --fg: #e6e6e8; --muted: #a2a5aa; --line: #34373c; --card: #1c1e22;
+    --accent: #7aa7f0; --accent-fg: #0b1220; --warn-bg: #3a2f00; --warn-fg: #ffe28a;
+  }
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+#bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
+  padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+#bar .title { font-weight: 600; }
+#bar .spacer { flex: 1; }
+#status { margin: 0; color: var(--muted); }
+#main { max-width: 1400px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 8px 0 4px; }
+h2 { font-size: 18px; margin: 4px 0 8px; }
+h3 { font-size: 15px; margin: 16px 0 4px; }
+.muted, .note { color: var(--muted); }
+.banner { background: var(--warn-bg); color: var(--warn-fg); padding: 8px 12px; border-radius: 6px; margin: 8px 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+.text { white-space: pre-wrap; overflow-wrap: anywhere; font: 13.5px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.unit { border-top: 1px solid var(--line); padding: 10px 0; }
+.uid, .eid { font-weight: 600; font-size: 13px; color: var(--muted); }
+.excerpt, .ref { margin: 6px 0 6px 16px; padding-left: 10px; border-left: 3px solid var(--line); }
+.fixed { margin: 6px 0; font-style: italic; color: var(--muted); }
+fieldset { border: 0; padding: 0; margin: 8px 0; }
+legend { padding: 0; font-weight: 600; font-size: 14px; }
+fieldset label { display: inline-block; margin: 2px 14px 2px 0; cursor: pointer; }
+fieldset:disabled label { cursor: default; opacity: 0.6; }
+button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent);
+  color: var(--accent-fg); cursor: pointer; }
+button.plain { background: transparent; color: var(--fg); border-color: var(--line); }
+button:disabled { opacity: 0.45; cursor: default; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.pinned { position: sticky; top: 56px; max-height: calc(100vh - 72px); overflow: auto; }
+.locked { color: var(--muted); }
+textarea { width: 100%; min-height: 220px; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; background: var(--card);
+  color: var(--fg); border: 1px solid var(--line); border-radius: 6px; }
+details { margin: 8px 0; }
+summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 900px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .pinned { position: static; max-height: none; }
+}
+</style>
+</head>
+<body>
+<div id="bar"><span class="title">Grading sheet</span><span id="where" class="muted"></span><span class="spacer"></span>
+<button id="export" class="plain" hidden>Export</button><button id="home" class="plain" hidden>Start page</button></div>
+<p id="status" hidden></p>
+<main id="main"></main>
+<script type="application/json" id="payload">{{payload}}</script>
+<script type="application/json" id="meta">{{meta}}</script>
+<script>
+"use strict";
+(() => {
+  /* The sheet's data and its SHA-256, written by raglab/sheet.py. Nothing here reaches the network. */
+  const P = JSON.parse(document.getElementById("payload").textContent);
+  const SHA = JSON.parse(document.getElementById("meta").textContent).payload_sha256;
+  const EXPORT_FORMAT = "raglab-grades/1";
+  const NAMES = {1: "support", 2: "correctness"};
+  const main = document.getElementById("main");
+  let S = null; /* the open sitting: {sitting, started, finished, labels, draft, keys, keyDraft, times} */
+  let storageOk = true;
+  let quietUntil = 0; /* after a step changes, clicks wait half a second: a double-click's second click is not a pick */
+
+  const now = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function add(parent, ...kids) {
+    for (const k of kids) parent.appendChild(k);
+    return parent;
+  }
+  function say(message) {
+    const s = document.getElementById("status");
+    s.textContent = message;
+    s.hidden = !message;
+  }
+
+  /* Autosave: the open sitting is written to the browser after every change, and kept in the page too, for a
+     browser that keeps nothing. */
+  const storeKey = (n) => "raglab:" + SHA + ":" + n;
+  const kept = {};
+  function save() {
+    kept[S.sitting] = JSON.stringify(S);
+    try {
+      localStorage.setItem(storeKey(S.sitting), kept[S.sitting]);
+    } catch (e) {
+      storageOk = false;
+    }
+  }
+  function saved(n) {
+    try {
+      const t = localStorage.getItem(storeKey(n));
+      if (t) return JSON.parse(t);
+    } catch (e) {
+      storageOk = false;
+    }
+    return kept[n] ? JSON.parse(kept[n]) : null;
+  }
+  /* Sitting 2 shows the key and the reference, which sitting 1 never sees: it opens once sitting 1 is finished. */
+  function oneFinished() {
+    const st = saved(1);
+    return !!(st && st.finished);
+  }
+
+  /* A sitting's steps in the payload's order: the practice re-grade first. A step is one answer in sitting 1 and
+     one question with its answers in sitting 2. */
+  function steps(n) {
+    const out = [];
+    for (const block of ["practice", "answers"]) {
+      const list = P.sittings[String(n)][block];
+      list.forEach((s, i) => {
+        const step = n === 1 ? {block: block, answers: [s]} : {block: block, question: s.question, answers: s.answers};
+        step.index = i;
+        step.count = list.length;
+        out.push(step);
+      });
+    }
+    return out;
+  }
+  const stepDone = (st, step) => step.answers.every((t) => st.times[t] && st.times[t].done);
+  const current = () => steps(S.sitting).find((step) => !stepDone(S, step)) || null;
+  /* An answer with something to grade takes labels; one shown by its status only takes none. */
+  const graded = (tok) => P.answers[tok].status === "ok";
+  const locked = (tok) => graded(tok) ? !!S.labels[tok] : !!(S.times[tok] && S.times[tok].locked);
+
+  function shown(tok) {
+    const t = S.times[tok] || (S.times[tok] = {"shown": null, "locked": null, "done": null});
+    if (!t.shown) {
+      t.shown = now();
+      save();
+    }
+  }
+
+  function advance() {
+    if (!current() && !S.finished) S.finished = now();
+    save();
+    render();
+    window.scrollTo(0, 0);
+    quietUntil = Date.now() + 500;
+  }
+
+  /* One radio group. options: [[value, label], ...]; onPick gets the value. */
+  function radios(legend, name, options, value, onPick) {
+    const fs = el("fieldset");
+    add(fs, el("legend", null, legend));
+    /* A pick made with the mouse leaves no radio focused: the arrow keys then scroll the page, not change it. */
+    fs.addEventListener("pointerup", () => setTimeout(() => {
+      if (fs.contains(document.activeElement)) document.activeElement.blur();
+    }, 0));
+    for (const [v, label] of options) {
+      const input = el("input");
+      input.type = "radio";
+      input.name = name;
+      input.checked = v === value;
+      input.addEventListener("change", () => {
+        if (input.checked) onPick(v);
+      });
+      add(fs, add(el("label"), input, document.createTextNode(" " + label)));
+    }
+    return fs;
+  }
+  const same = (list) => list.map((v) => [v, v]);
+  const YES_NO = [[true, "yes"], [false, "no"]];
+
+  /* A drawn answer with nothing to grade (refused, empty, truncated, or a request that errored): its status only.
+     Going on stamps its times and stores no labels; code gives it null labels and an SC of 0. In sitting 1 it is
+     then done; in sitting 2, with its question. */
+  function nothingCard(tok, title, isDone) {
+    shown(tok);
+    const card = add(el("section", "card"), el("h3", null, title),
+                     el("p", "fixed", "Status: " + P.answers[tok].status + ". Nothing to grade (set by code)."));
+    const go = el("button", null, "Go on");
+    go.addEventListener("click", () => {
+      S.times[tok].locked = now();
+      if (isDone) S.times[tok].done = S.times[tok].locked;
+      advance();
+    });
+    return add(card, go);
+  }
+
+  /* Sitting 1: labels the importer reads. Code sets "n/a" on a non-claim, "uncited" on an uncited claim and
+     claim false on a heading, as judge.check_support does. */
+  function supportLabels(a, d) {
+    const units = {};
+    for (const u of a.units) {
+      const claim = !u.heading && d.units[u.id].claim === true;
+      units[u.id] = {"claim": claim, "support": !claim ? "n/a" : (u.excerpts.length ? d.units[u.id].support : "uncited")};
+    }
+    return {"units": units, "guess": d.guess};
+  }
+  function supportComplete(a, d) {
+    for (const u of a.units) {
+      if (u.heading) continue;
+      const x = d.units[u.id];
+      if (!x || typeof x.claim !== "boolean") return false;
+      if (x.claim && u.excerpts.length && !P.choices.support.includes(x.support)) return false;
+    }
+    return P.choices.guess.some((g) => g.value === d.guess);
+  }
+
+  function renderSupport(step) {
+    const tok = step.answers[0];
+    const a = P.answers[tok];
+    if (!graded(tok)) {
+      add(main, nothingCard(tok, "Answer " + (step.index + 1) + " of " + step.count, true));
+      return;
+    }
+    shown(tok);
+    const d = S.draft[tok] || (S.draft[tok] = {units: {}, guess: null});
+    const card = el("section", "card");
+    const practice = step.block === "practice";
+    add(card, el("h2", null, (practice ? "Practice answer " : "Answer ") + (step.index + 1) + " of " + step.count));
+    if (practice) add(card, el("p", "note", "Practice re-grade: grade it afresh; your earlier grades aren't shown."));
+    add(card, el("h3", null, "Question"), el("div", "text", P.questions[a.question].text));
+    add(card, el("h3", null, "Answer"), el("div", "text", a.text), el("h3", null, "Units"));
+    const lock = el("button", null, "Lock and go on");
+    const toggles = [];
+    const changed = () => {
+      save();
+      for (const f of toggles) f();
+      lock.disabled = !supportComplete(a, d);
+    };
+    for (const u of a.units) {
+      const box = add(el("div", "unit"), el("div", "uid", u.id), el("div", "text", u.text));
+      if (!u.excerpts.length) add(box, el("div", "fixed", "(no citations)"));
+      for (const x of u.excerpts) add(box, add(el("div", "excerpt"), el("div", "eid", x.id), el("div", "text", x.text)));
+      if (u.heading) {
+        add(card, add(box, el("p", "fixed", "A heading: not a claim (set by code).")));
+        continue;
+      }
+      const ud = d.units[u.id] || (d.units[u.id] = {claim: null, support: null});
+      add(box, radios("Claim?", tok + ":" + u.id + ":claim", [[true, "claim"], [false, "not a claim"]], ud.claim,
+                      (v) => { ud.claim = v; changed(); }));
+      const level = u.excerpts.length
+        ? radios("Support", tok + ":" + u.id + ":support", same(P.choices.support), ud.support,
+                 (v) => { ud.support = v; changed(); })
+        : el("p", "fixed", "Uncited (set by code).");
+      toggles.push(() => { level.hidden = ud.claim !== true; });
+      add(card, add(box, level));
+    }
+    add(card, radios("Which pipeline do you think produced this answer?", tok + ":guess",
+                     P.choices.guess.map((g) => [g.value, g.label]), d.guess, (v) => { d.guess = v; changed(); }));
+    lock.addEventListener("click", () => {
+      if (!supportComplete(a, d)) return;
+      S.labels[tok] = supportLabels(a, d);
+      delete S.draft[tok];
+      S.times[tok].locked = S.times[tok].done = now();
+      advance();
+    });
+    add(card, lock);
+    for (const f of toggles) f();
+    lock.disabled = !supportComplete(a, d);
+    add(main, details("F's rubric (what the support judge is told)", P.rubric.F), card);
+  }
+
+  /* Sitting 2: labels the importer reads, in C's enums. */
+  function correctnessLabels(q, d) {
+    const nuggets = {};
+    for (const n of q.key) nuggets[n.id] = d.nuggets[n.id];
+    return {"nuggets": nuggets, "contradiction": d.contradiction, "abstention": d.abstention, "resolves": d.resolves};
+  }
+  function correctnessComplete(q, d) {
+    return q.key.every((n) => P.choices.conveyed.includes(d.nuggets[n.id])) && typeof d.contradiction === "boolean"
+      && P.choices.abstention.includes(d.abstention) && P.choices.resolves.includes(d.resolves);
+  }
+
+  function answerCard(q, tok, i) {
+    shown(tok);
+    const d = S.draft[tok] || (S.draft[tok] = {nuggets: {}, contradiction: null, abstention: null, resolves: null});
+    const card = add(el("section", "card"), el("h3", null, "Answer " + (i + 1)), el("div", "text", P.answers[tok].text));
+    const lock = el("button", null, "Lock this answer");
+    const changed = () => {
+      save();
+      lock.disabled = !correctnessComplete(q, d);
+    };
+    for (const n of q.key) {
+      add(card, radios(n.id + " conveyed?", tok + ":" + n.id, same(P.choices.conveyed), d.nuggets[n.id],
+                       (v) => { d.nuggets[n.id] = v; changed(); }));
+    }
+    add(card, radios("Contradiction: does the answer state something the reference contradicts?", tok + ":contradiction",
+                     YES_NO, d.contradiction, (v) => { d.contradiction = v; changed(); }));
+    add(card, radios("Abstention", tok + ":abstention", same(P.choices.abstention), d.abstention,
+                     (v) => { d.abstention = v; changed(); }));
+    add(card, radios("Would this answer resolve the question?", tok + ":resolves", same(P.choices.resolves), d.resolves,
+                     (v) => { d.resolves = v; changed(); }));
+    lock.disabled = !correctnessComplete(q, d);
+    lock.addEventListener("click", () => {
+      if (!correctnessComplete(q, d)) return;
+      S.labels[tok] = correctnessLabels(q, d);
+      delete S.draft[tok];
+      S.times[tok].locked = now();
+      advance();
+    });
+    return add(card, lock);
+  }
+
+  /* After every answer of a question is locked: "is this key right?" (not in the practice re-grade). */
+  function finishCard(step) {
+    const card = el("section", "card");
+    const asks = step.block === "answers";
+    const button = el("button", null, asks ? "Finish this question" : "Next");
+    const finish = () => {
+      if (asks) {
+        if (typeof S.keyDraft[step.question] !== "boolean") return;
+        S.keys[step.question] = {"right": S.keyDraft[step.question]};
+        delete S.keyDraft[step.question];
+      }
+      const t = now();
+      for (const tok of step.answers) S.times[tok].done = t;
+      advance();
+    };
+    if (asks) {
+      add(card, radios("Is this key right?", step.question + ":key", YES_NO, S.keyDraft[step.question], (v) => {
+        S.keyDraft[step.question] = v;
+        save();
+        button.disabled = false;
+      }));
+      button.disabled = typeof S.keyDraft[step.question] !== "boolean";
+    }
+    button.addEventListener("click", finish);
+    return add(card, button);
+  }
+
+  function renderCorrectness(step) {
+    const q = P.questions[step.question];
+    const practice = step.block === "practice";
+    const left = add(el("aside", "pinned card"),
+                     el("h2", null, (practice ? "Practice question " : "Question ") + (step.index + 1) + " of " + step.count),
+                     el("div", "text", q.text), el("h3", null, "Key"));
+    for (const n of q.key) { /* as judge.render_correctness writes it */
+      const alt = n.alternatives.length ? " Alternatives: " + n.alternatives.join(" | ") : "";
+      add(left, el("div", "text", n.id + " (" + (n.essential ? "essential" : "supporting") + "): " + n.text + alt));
+    }
+    add(left, el("h3", null, "Reference"));
+    for (const r of q.reference) add(left, add(el("div", "ref"), el("div", "eid", r.id + ": " + r.heading), el("div", "text", r.text)));
+    const right = el("div");
+    if (practice) add(right, el("p", "note", "Practice re-grade: grade it afresh; your earlier grades aren't shown."));
+    let open = false;
+    step.answers.forEach((tok, i) => {
+      if (open) return; /* the next answer appears only once this one is locked */
+      if (locked(tok)) {
+        add(right, el("p", "locked", "Answer " + (i + 1) + ": " + (graded(tok) ? "locked." : P.answers[tok].status
+          + ", nothing to grade.")));
+      } else {
+        open = true;
+        add(right, graded(tok) ? answerCard(q, tok, i) : nothingCard(tok, "Answer " + (i + 1), false));
+      }
+    });
+    if (!open) add(right, finishCard(step));
+    add(main, details("C's rubric (what the correctness judge is told)", P.rubric.C), add(el("div", "grid"), left, right));
+  }
+
+  const opened = {}; /* the rubrics a grader left open, by summary */
+  function details(summary, text) {
+    const d = add(el("details"), el("summary", null, summary), el("div", "text", text));
+    d.open = !!opened[summary];
+    d.addEventListener("toggle", () => { opened[summary] = d.open; });
+    return d;
+  }
+
+  /* The export: raglab-grades/1, read by `human import` (raglab/grades.py). */
+  function exportObject() {
+    const practice = {};
+    const answers = {};
+    const times = {};
+    for (const step of steps(S.sitting)) {
+      for (const tok of step.answers) {
+        if (S.labels[tok]) (step.block === "practice" ? practice : answers)[tok] = S.labels[tok];
+        const t = S.times[tok];
+        if (t) times[tok] = {"shown": t.shown, "locked": t.locked, "done": t.done};
+      }
+    }
+    return {
+      "format": EXPORT_FORMAT,
+      "payload_sha256": SHA,
+      "sitting": S.sitting,
+      "practice": practice,
+      "answers": answers,
+      "keys": S.sitting === 2 ? S.keys : {},
+      "times": {"started": S.started, "finished": S.finished, "answers": times}
+    };
+  }
+
+  function exportNow() {
+    const text = JSON.stringify(exportObject(), null, 1) + "\n";
+    const all = steps(S.sitting);
+    const name = "grades-" + P.kind + "-sitting" + S.sitting + "-" + SHA.slice(0, 8) + (S.finished ? ""
+      : "-unfinished-" + all.filter((s) => stepDone(S, s)).length + "-of-" + all.length) + ".json";
+    try {
+      const url = URL.createObjectURL(new Blob([text], {type: "application/json"}));
+      const a = el("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) {
+      say("The download didn't start: copy the text below into a file named " + name + ".");
+    }
+    /* Closed until asked for: the text holds the answers' tokens, which the sheet never shows otherwise. */
+    const box = add(el("details", "card"), el("summary", null, "No file saved? Open this and copy the text into "
+      + name), el("p", "note", "Copy all of it; it holds only your labels and times."));
+    for (const old of main.querySelectorAll("details.card")) old.remove();
+    const area = el("textarea");
+    area.name = "export";
+    area.readOnly = true;
+    area.value = text;
+    add(main, add(box, area));
+  }
+
+  /* Resuming from an export, when this browser lost or never kept the sitting. */
+  function checkExport(e) {
+    if (!e || e.format !== EXPORT_FORMAT) return "That file isn't a grades export.";
+    if (e.payload_sha256 !== SHA) return "That export belongs to another sheet.";
+    if (e.sitting !== 1 && e.sitting !== 2) return "That export names no sitting.";
+    if (!e.times || typeof e.times.answers !== "object" || e.times.answers === null) return "That export has no times.";
+    const tokens = new Set();
+    const questions = new Set();
+    for (const step of steps(e.sitting)) {
+      step.answers.forEach((t) => tokens.add(t));
+      if (step.question) questions.add(step.question);
+    }
+    const named = [...Object.keys(e.practice || {}), ...Object.keys(e.answers || {}), ...Object.keys(e.times.answers)];
+    if (named.some((t) => !tokens.has(t)) || Object.keys(e.keys || {}).some((q) => !questions.has(q))) {
+      return "That export names answers this sitting doesn't have.";
+    }
+    return null;
+  }
+  function resume(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      let e = null;
+      try {
+        e = JSON.parse(reader.result);
+      } catch (err) {
+        return say("That file isn't JSON.");
+      }
+      const problem = checkExport(e);
+      if (problem) return say(problem);
+      if (e.sitting === 2 && !oneFinished()) return say("Sitting 2 opens once sitting 1 is finished: resume sitting 1 from its export first.");
+      if (saved(e.sitting) && !window.confirm("Replace what this browser holds for sitting " + e.sitting + " with the file?")) return;
+      S = {sitting: e.sitting, started: e.times.started, finished: e.times.finished,
+           labels: Object.assign({}, e.practice || {}, e.answers || {}), draft: {}, keys: e.keys || {}, keyDraft: {},
+           times: e.times.answers};
+      say("");
+      save();
+      render();
+    };
+    reader.readAsText(file);
+  }
+
+  function openSitting(n) {
+    if (n === 2 && !oneFinished()) return;
+    S = saved(n) || {sitting: n, started: now(), finished: null, labels: {}, draft: {}, keys: {}, keyDraft: {}, times: {}};
+    say("");
+    save();
+    render();
+  }
+
+  function renderStart() {
+    add(main, el("h1", null, P.kind === "practice" ? "Grading sheet: the dry run" : "Grading sheet"));
+    add(main, el("p", "muted", "Sitting 1 marks support; sitting 2 marks correctness. Export at the end of each sitting "
+      + "and keep the file. Never run the importer between the two sittings."));
+    for (const n of [1, 2]) {
+      const st = saved(n);
+      const all = steps(n);
+      const done = st ? all.filter((step) => stepDone(st, step)).length : 0;
+      const card = add(el("section", "card"), el("h2", null, "Sitting " + n + ": " + NAMES[n]),
+                       el("p", "muted", done + " of " + all.length + " steps done" + (st && st.finished ? ", finished." : ".")));
+      const go = el("button", null, st ? "Continue" : "Start");
+      go.disabled = n === 2 && !oneFinished();
+      if (go.disabled) {
+        add(card, el("p", "note", "Opens once sitting 1 is finished (resume sitting 1 from its export if this browser "
+          + "lost it)."));
+      }
+      go.addEventListener("click", () => openSitting(n));
+      add(main, add(card, go));
+    }
+    const input = el("input");
+    input.type = "file";
+    input.accept = ".json,application/json";
+    input.addEventListener("change", () => {
+      if (input.files.length) resume(input.files[0]);
+      input.value = ""; /* so the same file can be picked again after a refusal or a Cancel */
+    });
+    add(main, add(el("section", "card"), el("h2", null, "Resume from an export"),
+                  el("p", "muted", "Only when this browser lost the sitting: it replaces what the browser holds."), input));
+  }
+
+  function render() {
+    main.replaceChildren();
+    const exportButton = document.getElementById("export");
+    const home = document.getElementById("home");
+    exportButton.hidden = home.hidden = !S;
+    if (!storageOk) {
+      add(main, el("p", "banner", "This browser isn't keeping your labels: keep this page open until you export, "
+        + "or resume later from an export."));
+    }
+    if (!S) {
+      document.getElementById("where").textContent = P.kind === "practice" ? "dry run" : "";
+      return renderStart();
+    }
+    const all = steps(S.sitting);
+    const step = current();
+    document.getElementById("where").textContent = "Sitting " + S.sitting + ", " + NAMES[S.sitting] + ": "
+      + all.filter((s) => stepDone(S, s)).length + " of " + all.length + " done";
+    if (!step) {
+      add(main, add(el("section", "card"), el("h2", null, "Sitting " + S.sitting + " is finished"),
+                    el("p", null, "Export it now and keep the file.")));
+      return;
+    }
+    if (S.sitting === 1) renderSupport(step);
+    else renderCorrectness(step);
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.detail > 1 || Date.now() < quietUntil) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+  document.getElementById("export").addEventListener("click", () => { if (S) exportNow(); });
+  document.getElementById("home").addEventListener("click", () => { S = null; say(""); render(); });
+  try {
+    localStorage.setItem("raglab:probe", "1");
+    localStorage.removeItem("raglab:probe");
+  } catch (e) {
+    storageOk = false;
+  }
+  document.title = P.kind === "practice" ? "Grading sheet: dry run" : "Grading sheet";
+  render();
+})();
+</script>
+</body>
+</html>
