@@ -1,0 +1,261 @@
+{
+ "annotations_sha256": "678bb57ff2666d489d17948cf7ee9c251d3e2300456b13cd2aa4a4cf80b24239",
+ "corpus_fingerprint": "3ec279619717c72441c0b92ad7e7244145ee857b7d070e5b0028cc4b3f364315",
+ "judge_model": "claude-opus-5-5",
+ "plan_sha256": "aa878f021efac03842e654f34f9789c49e4431accf572157e001a868fcbb51cf",
+ "pool": {
+  "rounds": [
+   {
+    "items": [
+     {
+      "location": "index#recap",
+      "question": "q001",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "tutorial/body-nested-models#bodies-of-arbitrary-dicts",
+      "question": "q001",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "tutorial/dependencies/index#declare-the-dependency-in-the-dependant",
+      "question": "q007",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "advanced/using-request-directly#details-about-the-request-object",
+      "question": "q017",
+      "windows": [
+       "masked-4.8k-med"
+      ]
+     },
+     {
+      "location": "advanced/additional-responses#combining-information",
+      "question": "q027",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "tutorial/first-steps#openapi-and-json-schema",
+      "question": "q027",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "tutorial/metadata#metadata-for-api",
+      "question": "q027",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "how-to/conditional-openapi#conditional-openapi-from-settings-and-env-vars",
+      "question": "q029",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "how-to/general#openapi-docs-urls",
+      "question": "q029",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "tutorial/metadata#docs-urls",
+      "question": "q029",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "tutorial/response-model#see-it-in-the-docs",
+      "question": "q029",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "advanced/websockets#handling-disconnections-and-multiple-clients",
+      "question": "q034",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "deployment/manually#run-the-server-program",
+      "question": "q049",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "advanced/behind-a-proxy#testing-locally-with-traefik",
+      "question": "q057",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "tutorial/body-fields#add-extra-information",
+      "question": "q071",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "tutorial/bigger-applications#path-operations-with-apirouter",
+      "question": "q085",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "deployment/docker#dockerfile",
+      "question": "q095",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     },
+     {
+      "location": "tutorial/testing#using-testclient",
+      "question": "q097",
+      "windows": [
+       "hhr-9.6k-med"
+      ]
+     }
+    ],
+    "round": 1,
+    "worksheets": [
+     "pool-01"
+    ]
+   },
+   {
+    "items": [],
+    "round": 2,
+    "worksheets": []
+   }
+  ]
+ },
+ "prompts": {
+  "v2-pool-judge.md": "bc982321f3dd89e8c465341273de51454c1f789841c464b3cf312fe64e2d1e73"
+ },
+ "rejudged": [],
+ "worksheets": [
+  {
+   "agent_id": "ad5450cef8fd8bb4e",
+   "entries": 12,
+   "label": "pool-01",
+   "prompt_sha256": "bc982321f3dd89e8c465341273de51454c1f789841c464b3cf312fe64e2d1e73",
+   "run": {
+    "agent_id": "ad5450cef8fd8bb4e",
+    "graded": [
+     {
+      "grade": 0,
+      "location": "index#recap",
+      "question": "q001"
+     },
+     {
+      "grade": 0,
+      "location": "tutorial/body-nested-models#bodies-of-arbitrary-dicts",
+      "question": "q001"
+     },
+     {
+      "grade": 0,
+      "location": "tutorial/dependencies/index#declare-the-dependency-in-the-dependant",
+      "question": "q007"
+     },
+     {
+      "grade": 0,
+      "location": "advanced/using-request-directly#details-about-the-request-object",
+      "question": "q017"
+     },
+     {
+      "grade": 0,
+      "location": "advanced/additional-responses#combining-information",
+      "question": "q027"
+     },
+     {
+      "grade": 0,
+      "location": "tutorial/first-steps#openapi-and-json-schema",
+      "question": "q027"
+     },
+     {
+      "grade": 0,
+      "location": "tutorial/metadata#metadata-for-api",
+      "question": "q027"
+     },
+     {
+      "grade": 0,
+      "location": "how-to/conditional-openapi#conditional-openapi-from-settings-and-env-vars",
+      "question": "q029"
+     },
+     {
+      "grade": 0,
+      "location": "how-to/general#openapi-docs-urls",
+      "question": "q029"
+     },
+     {
+      "grade": 0,
+      "location": "tutorial/metadata#docs-urls",
+      "question": "q029"
+     },
+     {
+      "grade": 0,
+      "location": "tutorial/response-model#see-it-in-the-docs",
+      "question": "q029"
+     },
+     {
+      "grade": 0,
+      "location": "advanced/websockets#handling-disconnections-and-multiple-clients",
+      "question": "q034"
+     },
+     {
+      "grade": 0,
+      "location": "deployment/manually#run-the-server-program",
+      "question": "q049"
+     },
+     {
+      "grade": 0,
+      "location": "advanced/behind-a-proxy#testing-locally-with-traefik",
+      "question": "q057"
+     },
+     {
+      "grade": 1,
+      "location": "tutorial/body-fields#add-extra-information",
+      "question": "q071"
+     },
+     {
+      "grade": 0,
+      "location": "tutorial/bigger-applications#path-operations-with-apirouter",
+      "question": "q085"
+     },
+     {
+      "grade": 0,
+      "location": "deployment/docker#dockerfile",
+      "question": "q095"
+     },
+     {
+      "grade": 0,
+      "location": "tutorial/testing#using-testclient",
+      "question": "q097"
+     }
+    ],
+    "label": "pool-01",
+    "model": "claude-opus-5-5",
+    "prompt_sha256": "bc982321f3dd89e8c465341273de51454c1f789841c464b3cf312fe64e2d1e73"
+   },
+   "run_sha256": "b1a9a3970a049ddff3384e28776724e2c6c82392d669dab30c132c3d99a00994",
+   "sha256": "82e6508a2df2134e95e600d0d9b2e32c82b497e909f3da2b02bc281abcb69e6e"
+  }
+ ]
+}
