@@ -647,3 +647,8 @@ cli4.register(app)
 from raglab import cli4_human  # noqa: E402
 
 app.add_typer(cli4_human.human_app, name="human")
+
+# The sealed stores (raglab/cli4_store.py): sealing a phase, verifying the stores, the ledger copied with the results.
+from raglab import cli4_store  # noqa: E402
+
+app.add_typer(cli4_store.store_app, name="store")
