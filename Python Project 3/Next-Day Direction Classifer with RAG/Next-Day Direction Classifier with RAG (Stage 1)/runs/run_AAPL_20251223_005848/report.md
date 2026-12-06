@@ -4,8 +4,8 @@
 - Local learning project; not investment advice.
 
 ## Data Exports
-- Raw data: `/Users/johndoan/Documents/GitHub/Python/Python Project 3/finance_direction_rag/data/raw/AAPL_20251223_005848.csv`
-- Processed data: `/Users/johndoan/Documents/GitHub/Python/Python Project 3/finance_direction_rag/data/processed/AAPL_20251223_005848_processed.csv`
+- Raw data: `Python Project 3/finance_direction_rag/data/raw/AAPL_20251223_005848.csv`
+- Processed data: `Python Project 3/finance_direction_rag/data/processed/AAPL_20251223_005848_processed.csv`
 
 ## Validation Metrics
 - Baseline (majority) accuracy: **0.507**

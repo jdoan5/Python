@@ -47,8 +47,8 @@
   },
   "support": 406,
   "run_id": "SCHD_20251225_140641",
-  "processed_csv": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/data/processed/SCHD_20251225_140641_features.csv",
-  "model_path": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641/model.joblib",
+  "processed_csv": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/data/processed/SCHD_20251225_140641_features.csv",
+  "model_path": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641/model.joblib",
   "features_used": [
     "ret_1",
     "ret_5",

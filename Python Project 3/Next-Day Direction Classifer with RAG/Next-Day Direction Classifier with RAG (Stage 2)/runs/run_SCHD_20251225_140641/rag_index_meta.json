@@ -1,6 +1,6 @@
 {
-  "index_file": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641/rag_index.joblib",
-  "run_dir": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641",
+  "index_file": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641/rag_index.joblib",
+  "run_dir": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641",
   "n_docs_indexed": 5,
   "missing_files": [],
   "tfidf": {
@@ -14,30 +14,30 @@
   "docs": [
     {
       "source": "report.md",
-      "path": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641/report.md"
+      "path": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641/report.md"
     },
     {
       "source": "metrics.json",
-      "path": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641/metrics.json"
+      "path": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641/metrics.json"
     },
     {
       "source": "val_metrics.json",
-      "path": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641/val_metrics.json"
+      "path": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641/val_metrics.json"
     },
     {
       "source": "test_metrics.json",
-      "path": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641/test_metrics.json"
+      "path": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641/test_metrics.json"
     },
     {
       "source": "classification_report_test.md",
-      "path": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641/classification_report_test.md"
+      "path": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs/run_SCHD_20251225_140641/classification_report_test.md"
     }
   ],
   "cfg_snapshot": {
-    "project_dir": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)",
-    "runs_dir": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs",
-    "data_raw": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/data/raw",
-    "data_processed": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/data/processed",
+    "project_dir": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)",
+    "runs_dir": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs",
+    "data_raw": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/data/raw",
+    "data_processed": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/data/processed",
     "symbols": [
       "SPY",
       "VOO",

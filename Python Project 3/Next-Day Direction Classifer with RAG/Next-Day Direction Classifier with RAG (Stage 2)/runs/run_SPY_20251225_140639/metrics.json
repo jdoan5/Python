@@ -64,10 +64,10 @@
     "Local learning project; not investment advice."
   ],
   "config_snapshot": {
-    "project_dir": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)",
-    "runs_dir": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs",
-    "data_raw": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/data/raw",
-    "data_processed": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/data/processed",
+    "project_dir": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)",
+    "runs_dir": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/runs",
+    "data_raw": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/data/raw",
+    "data_processed": "Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/data/processed",
     "symbols": [
       "SPY",
       "VOO",

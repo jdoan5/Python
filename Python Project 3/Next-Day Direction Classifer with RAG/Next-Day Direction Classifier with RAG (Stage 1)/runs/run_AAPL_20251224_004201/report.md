@@ -4,8 +4,8 @@
 - Local learning project; not investment advice.
 
 ## Data Exports
-- Raw data: `/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG/data/raw/AAPL_20251224_004201.csv`
-- Processed data: `/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG/data/processed/AAPL_20251224_004201_processed.csv`
+- Raw data: `Python Project 3/Next-Day Direction Classifier with RAG/data/raw/AAPL_20251224_004201.csv`
+- Processed data: `Python Project 3/Next-Day Direction Classifier with RAG/data/processed/AAPL_20251224_004201_processed.csv`
 
 ## Validation Metrics
 - Baseline (majority) accuracy: **0.507**

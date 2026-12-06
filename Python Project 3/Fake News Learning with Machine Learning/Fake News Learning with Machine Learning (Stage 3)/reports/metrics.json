@@ -61,15 +61,15 @@
     "platform": "macOS-26.2-arm64-arm-64bit-Mach-O"
   },
   "note": "Stage 3 adds threshold tuning over P(Fake); chosen_threshold maximizes the selected metric.",
-  "model_path": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Fake News Learning with Machine Learning (Stage 3)/artifacts/best_model.joblib",
-  "dataset": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Fake News Learning with Machine Learning (Stage 3)/data/fake_and_real_news.csv",
+  "model_path": "Python Project 3/Fake News Learning with Machine Learning (Stage 3)/artifacts/best_model.joblib",
+  "dataset": "Python Project 3/Fake News Learning with Machine Learning (Stage 3)/data/fake_and_real_news.csv",
   "text_col": "Text",
   "label_col": "label",
   "eval_split": {
     "test_size": 0.2,
     "random_state": 42
   },
-  "threshold_sweep_path": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/Fake News Learning with Machine Learning (Stage 3)/reports/threshold_sweep.csv",
+  "threshold_sweep_path": "Python Project 3/Fake News Learning with Machine Learning (Stage 3)/reports/threshold_sweep.csv",
   "threshold_score_method": "decision_function_sigmoid",
   "accuracy_at_threshold": 0.997979797979798,
   "f1_macro_at_threshold": 0.9979795918367347,

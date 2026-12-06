@@ -1,6 +1,6 @@
 {
   "ts_utc": "2026-01-05T05:19:04.898889Z",
-  "db_path": "/Users/johndoan/Documents/GitHub/Python/Python Project 2/Mini Data Mart with DuckDB/Mini Data Mart with DuckDB (Stage 3)/mini_data_mart.duckdb",
+  "db_path": "Python Project 2/Mini Data Mart with DuckDB/Mini Data Mart with DuckDB (Stage 3)/mini_data_mart.duckdb",
   "checks": [
     {
       "name": "row_counts",

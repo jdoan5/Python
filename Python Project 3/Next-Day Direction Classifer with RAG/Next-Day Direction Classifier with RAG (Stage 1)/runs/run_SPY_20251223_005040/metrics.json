@@ -4,8 +4,8 @@
   "start_date": "2015-01-01",
   "end_date": null,
   "timestamp": "20251223_005040",
-  "raw_path": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/finance_direction_rag/data/raw/SPY_20251223_005041.csv",
-  "processed_path": "/Users/johndoan/Documents/GitHub/Python/Python Project 3/finance_direction_rag/data/processed/SPY_processed_20251223_005040.csv",
+  "raw_path": "Python Project 3/finance_direction_rag/data/raw/SPY_20251223_005041.csv",
+  "processed_path": "Python Project 3/finance_direction_rag/data/processed/SPY_processed_20251223_005040.csv",
   "n_rows_raw": 2760,
   "n_rows_after_features": 2749,
   "split": {

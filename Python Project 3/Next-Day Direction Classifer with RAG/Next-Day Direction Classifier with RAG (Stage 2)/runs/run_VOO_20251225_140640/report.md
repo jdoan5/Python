@@ -6,8 +6,8 @@
 - Local learning project; not investment advice.
 
 ## Data Snapshots
-- Raw saved: `/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/data/raw/VOO_20251225_140640.csv`
-- Processed saved: `/Users/johndoan/Documents/GitHub/Python/Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/data/processed/VOO_20251225_140640_features.csv`
+- Raw saved: `Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/data/raw/VOO_20251225_140640.csv`
+- Processed saved: `Python Project 3/Next-Day Direction Classifier with RAG (Stage 2)/data/processed/VOO_20251225_140640_features.csv`
 
 ## Validation Results
 - Baseline (majority) — acc: **0.532**, macro-F1: **0.347**

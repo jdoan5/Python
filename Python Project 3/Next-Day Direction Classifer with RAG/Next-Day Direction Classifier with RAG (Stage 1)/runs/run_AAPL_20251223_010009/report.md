@@ -5,8 +5,8 @@
 - Local learning project; not investment advice.
 
 ## Data Artifacts
-- Raw: `/Users/johndoan/Documents/GitHub/Python/Python Project 3/finance_direction_rag/data/raw/AAPL_20251223_010009.csv`
-- Processed: `/Users/johndoan/Documents/GitHub/Python/Python Project 3/finance_direction_rag/data/processed/AAPL_processed_20251223_010009.csv`
+- Raw: `Python Project 3/finance_direction_rag/data/raw/AAPL_20251223_010009.csv`
+- Processed: `Python Project 3/finance_direction_rag/data/processed/AAPL_processed_20251223_010009.csv`
 
 ## Validation Metrics
 - Baseline (majority) accuracy: **0.507**
