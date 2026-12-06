@@ -221,8 +221,8 @@ at the repository root:
   cache) took 13 min 46 s: installs 63 s, fetching the docs and the models
   12 s, the tests 11 min 51 s (407 passed, 5 skipped, 2 deselected) and the
   gate 5 s.
-  - With the cache restored, a run should take a few minutes, mostly installs
-    and the tests; not timed yet.
+  - The second run, with the cache restored, took 1 min 56 s: installs 58 s,
+    fetching 4 s, the tests 33 s (the same counts) and the gate 4 s.
   - The job times out at 90 minutes. A run that times out saves no cache, so
     the limit leaves a wide margin.
 
