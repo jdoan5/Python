@@ -32,10 +32,16 @@ _env_hosts = [
     if h.strip()
 ]
 
+# The public URL the portfolio links to. Vercel injects only ONE production
+# domain (VERCEL_PROJECT_PRODUCTION_URL, the shortest one) plus this
+# deployment's own URL, so any other alias of the project has to be listed
+# here (or in DJANGO_ALLOWED_HOSTS), or Django answers it with a 400.
+_public_hosts = ["calorie-tracker-john-doan.vercel.app"]
+
 # Host header: keep the suffix as a last-resort fallback so a missing system
 # var can never 400 the whole site. Vercel's edge only routes hostnames that
 # belong to this project, so the fallback is not the weak link CSRF would be.
-ALLOWED_HOSTS = (_vercel_hosts + _env_hosts or [".vercel.app"]) + [
+ALLOWED_HOSTS = (_vercel_hosts + _env_hosts or [".vercel.app"]) + _public_hosts + [
     "localhost",
     "127.0.0.1",
 ]
