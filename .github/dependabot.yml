@@ -5,8 +5,9 @@
 
 version: 2
 updates:
-  - package-ecosystem: "" # See documentation for possible values
-    directory: "/" # Location of package manifests
+  # The actions in .github/workflows are pinned by full commit SHA; this opens PRs that move each pin, and its
+  # version comment, to new releases.
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
       interval: "weekly"
-      

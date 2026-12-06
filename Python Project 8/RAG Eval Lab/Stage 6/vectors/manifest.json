@@ -1,0 +1,37 @@
+{
+ "breadcrumb": true,
+ "built_with": {
+  "numpy": "2.5.5",
+  "platform": "Darwin arm64",
+  "python": "3.14.7",
+  "safetensors": "0.8.0",
+  "sentence-transformers": "6.2.0",
+  "source": "Stage 3's per-text cache, filled by its evaluation on this machine, for the texts it held",
+  "tokenizers": "0.23.3",
+  "torch": "2.15.0",
+  "transformers": "5.22.1"
+ },
+ "chunker": {
+  "max_chars": 1200,
+  "name": "heading",
+  "overlap": 200
+ },
+ "corpus": {
+  "fingerprint": "3ec279619717c72441c0b92ad7e7244145ee857b7d070e5b0028cc4b3f364315",
+  "ref": "0.165.0"
+ },
+ "dtype": "float32",
+ "embedder": {
+  "fingerprint": "ee93f59ff25c7be464578015dfec8cbeee404a8a26f75808723fd2352eab1da8",
+  "repo": "BAAI/bge-small-en-v1.5",
+  "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+ },
+ "instruction": "",
+ "npy_sha256": "31bbf7fe2629b5c78e0113959c8685c08c2466430ab9887cfb94f1dfd4375415",
+ "shape": [
+  1538,
+  384
+ ],
+ "texts": 1538,
+ "texts_sha256": "ddfb1b6001f4ce935eadc9bb6d6cfc58437c656fba16c4cead9e272d449102fc"
+}

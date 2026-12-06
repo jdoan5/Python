@@ -1,0 +1,111 @@
+{
+ "embedder_load_s": 0.099,
+ "encode_every_heading_chunk": {
+  "2_threads_max_abs_difference_from_shipped": 0.0,
+  "2_threads_s": 22.984,
+  "4_threads_max_abs_difference_from_shipped": 0.0,
+  "4_threads_s": 20.893,
+  "texts": 1538
+ },
+ "engine_s": 0.51,
+ "engine_steps_s": {
+  "bm25_s": 0.033,
+  "chunking_s": 0.006,
+  "corpus_load_s": 0.147,
+  "fetch_and_verify_s": 0.1,
+  "models_s": 0.218,
+  "vectors_s": 0.003
+ },
+ "engine_vectors": "shipped vectors",
+ "index": {
+  "documents": 153,
+  "heading_chunks": 1538
+ },
+ "light_imports_s": 0.704,
+ "machine": {
+  "arch": "arm64",
+  "cpu": "Apple M5 Max",
+  "logical_cpus": 18,
+  "numpy": "2.5.5",
+  "python": "3.14.7",
+  "scikit-learn": "1.9.1",
+  "sentence-transformers": "6.2.0",
+  "streamlit": "1.68.0",
+  "system": "Darwin",
+  "torch": "2.15.0"
+ },
+ "peak_rss_after_engine_mib": 902.8,
+ "peak_rss_mib": 1117.1,
+ "search_latency": {
+  "bm25_2_threads": {
+   "median_ms": 0.1,
+   "ms": [
+    0.1,
+    0.1,
+    0.1,
+    0.0,
+    0.1
+   ],
+   "questions": [
+    "q001",
+    "q002",
+    "q003",
+    "q004",
+    "q006"
+   ]
+  },
+  "bm25_4_threads": {
+   "median_ms": 0.1,
+   "ms": [
+    0.1,
+    0.1,
+    0.1,
+    0.0,
+    0.1
+   ],
+   "questions": [
+    "q001",
+    "q002",
+    "q003",
+    "q004",
+    "q006"
+   ]
+  },
+  "hhr_2_threads": {
+   "median_ms": 957.2,
+   "ms": [
+    863.3,
+    942.5,
+    1106.5,
+    999.3,
+    957.2
+   ],
+   "questions": [
+    "q001",
+    "q002",
+    "q003",
+    "q004",
+    "q006"
+   ]
+  },
+  "hhr_4_threads": {
+   "median_ms": 846.5,
+   "ms": [
+    778.0,
+    846.5,
+    995.0,
+    885.8,
+    807.0
+   ],
+   "questions": [
+    "q001",
+    "q002",
+    "q003",
+    "q004",
+    "q006"
+   ]
+  }
+ },
+ "streamlit_and_pandas_import_s": 0.076,
+ "torch_and_sentence_transformers_import_s": 1.573
+}

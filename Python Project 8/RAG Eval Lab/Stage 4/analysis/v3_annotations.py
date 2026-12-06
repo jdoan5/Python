@@ -2172,15 +2172,19 @@ def git_files(stage: Path = STAGE) -> GitFiles:
         out = freeze._git(stage, "show", f"{ref}:{freeze._repo_path(stage, rel)}", text=False)
         return out.stdout if out.returncode == 0 else None
 
+    def pathspec(rel: str) -> str:
+        # git log reads a plain pathspec from its working directory, Stage 4; _repo_path's is the repository root's
+        return ":(top)" + freeze._repo_path(stage, rel)
+
     def last_commit(rel: str) -> str | None:
         remote()
-        out = freeze._git(stage, "log", "-1", "--format=%H", "origin/main", "--", freeze._repo_path(stage, rel))
+        out = freeze._git(stage, "log", "-1", "--format=%H", "origin/main", "--", pathspec(rel))
         commit = out.stdout.strip() if out.returncode == 0 else ""
         return commit if re.fullmatch(r"[0-9a-f]{40}", commit) else None
 
     def history(rel: str) -> list[str]:
         remote()
-        out = freeze._git(stage, "log", "--format=%H", "origin/main", "--", freeze._repo_path(stage, rel))
+        out = freeze._git(stage, "log", "--format=%H", "origin/main", "--", pathspec(rel))
         return [c for c in out.stdout.split() if re.fullmatch(r"[0-9a-f]{40}", c)] if out.returncode == 0 else []
 
     return GitFiles(origin_sha256, shown, last_commit, history)

@@ -1,0 +1,23 @@
+# Streamlit Community Cloud dependencies for RAG Eval Lab's live demo: rag-eval-lab-demo/streamlit_app.py,
+# which runs "Python Project 8/RAG Eval Lab/Stage 6/app.py".
+#
+# This file sits beside the entry point, in a folder with no spaces in its path: Community Cloud reads the
+# entry point's folder first, and passes the requirements path to pip unquoted. The repository root's
+# requirements.txt is the Job Search Agent's and is not used by this app.
+#
+# PyTorch is one pinned CPU-only wheel per Python version (3.12 or 3.13 on Linux x86_64), checked by its
+# SHA-256: the host has no GPU, and PyPI's Linux wheels pull in gigabytes of CUDA libraries. There is no extra
+# index, so uv and pip take every other package from PyPI. On any other Python version no torch line applies
+# and PyPI's CUDA build would come in through sentence-transformers, so pick 3.12 in the app's settings.
+# The other versions are the ones the demo's tests passed with. No API client: the demo makes no LLM call.
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=0955c7e3446326293f48af18fad67872fa31dee5a36a87690eb9e5be8b465be3 ; python_version == "3.12" and sys_platform == "linux" and platform_machine == "x86_64"
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp313-cp313-manylinux_2_28_x86_64.whl#sha256=0f6f69701b2d38ddc412364dfb92e2e13e74960d33fa3573b4930ced626e81c7 ; python_version == "3.13" and sys_platform == "linux" and platform_machine == "x86_64"
+streamlit==1.68.0
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.9.1
+sentence-transformers==6.2.0
+transformers==5.22.1
+huggingface-hub==2.4.0
+tokenizers==0.23.3
+safetensors==0.8.0

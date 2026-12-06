@@ -1,0 +1,28 @@
+[project]
+name = "raglab-demo"
+version = "0.6.0"
+description = "RAG Eval Lab, Stage 6 — a live demo: search the pinned FastAPI docs, Stage 3's leaderboard, Stage 4's pilot answers"
+requires-python = ">=3.12"
+dependencies = [
+    "scikit-learn>=1.7",
+    "numpy>=2.1",
+    "typer>=0.15",
+    "rich>=13.9",
+    "pyyaml>=6.0",
+    "torch>=2.15",
+    "sentence-transformers>=6.2",
+    "streamlit>=1.50",
+    "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3"]
+
+[tool.pytest.ini_options]
+# Run from this folder, not installed: raglab/ here is Stage 3's package, byte for byte.
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "corpus: needs the fetched FastAPI corpus (skipped when it is absent)",
+    "models: needs the pinned models from models.lock.json (skipped when they are absent)",
+]

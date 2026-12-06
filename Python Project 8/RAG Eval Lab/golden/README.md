@@ -15,7 +15,10 @@ judgments of which FastAPI doc sections answer them.
 | `v2-blind.json` | The blind round: 1,638 sections re-graded with only the question and the section in view. It feeds Stage 3's label check. |
 | `v2-quote.json` | The quote-checking judge's 209 verdicts, each answer's quote checked against the section by code. |
 | `v2-provenance.json` | How v2 was drawn: the pool and which configurations surfaced each section, the calibration rule, the prompts' hashes, the model, the batches and the plan's SHA-256. `Stage 3/analysis/v2_labels.py verify` recomputes its pool and calibration draws and the blind round's, and checks the label files against them. |
-| `prompts/` | The judging prompts, word for word: v1's pool and blind prompts as Stage 2 ran them, and v2's, which add one sentence ("Open no file other than the input file."), plus v2's quote-checking prompt. |
+| `v3.yaml` | v2 plus Stage 4's pool round: 5,332 judgments, 318 of them answers. The round's 18 new grades are all non-answers, and v2's labels are unchanged. |
+| `v3-sufficiency.json` | Stage 4's sufficiency audit (S): whether each window Stage 4's generator would have received answers its question (yes, partly or no), each yes or partly with a quote from the window. 770 windows, 20 of them judged twice. |
+| `v3-provenance.json` | How v3 was drawn: the pool rounds and the windows that surfaced each section, S's windows, worksheets and repeats, every merged run as returned, the prompts' and the plan's SHA-256s, the model, and the SHA-256 of the code that merged them. `Stage 4/analysis/v3_annotations.py verify` recomputes the draws and checks the files. |
+| `prompts/` | The judging prompts, word for word: v1's pool and blind prompts as Stage 2 ran them, and v2's, which add one sentence ("Open no file other than the input file."), plus v2's quote-checking prompt. Stage 4's worksheet prompts: `v3-sufficiency.md` (S), used for its pilot and for v3; `v3-keys.md` (the answer keys), used for its pilot, and for v3's keys, which were never merged; and `v3-swap-check.md` (the blind check of near-miss swaps), used in its pilot. |
 
 **Grades.** 2 = the section answers the question on its own. 1 = related:
 useful context, but not an answer. 0 = judged and rejected. A section that
@@ -75,3 +78,30 @@ How far v2's new labels can be trusted is set out in
   labels.
 - **Quote checks:** all 49 of v2's new answers came back as answers, each
   with a quote that code found in its section.
+
+**v3 (Stage 4)** is v2 plus one pool round that added labels (a second found
+nothing new), with the sufficiency audit beside it. v2 stays frozen with
+Stage 3, so Stage 3 still reproduces byte for byte. The procedure is fixed
+in [Stage 4's analysis plan](../Stage%204/PLAN.md) ("Annotations: golden/v3
+and pilot/"), and `Stage 4/analysis/v3_annotations.py` wrote the worksheets
+and merged the returned runs. v3 was to be frozen at Stage 4's freeze point
+2, before any golden answer existed. Stage 4 was wrapped up after its pilot
+instead, so no result has been computed on v3 ([Stage 4's
+README](../Stage%204/README.md#the-golden-annotations)).
+
+- **Judge:** claude-opus-5-5 in Claude Code, one agent per worksheet, at no
+  API cost: 100 merged worksheets (1 pool, 99 S). The 6 key worksheets were
+  judged but not merged. No batch was judged again.
+- **Pool:** v2's pool prompt, word for word. Round 1 judged the 18 sections
+  v2 had left unjudged in the windows Stage 4's plan names, on 12 questions:
+  17 from the 9,600-character windows of hhr (Stage 3's heading+hybrid+rerank)
+  and 1 from a masked window (hhr's ranking with every chunk that retrieves an
+  answer removed). 17 were graded 0 and 1 was graded 1. Round 2, on the merged
+  labels, found nothing new, which closed the pool.
+- **S:** `prompts/v3-sufficiency.md`, with the judge blind to the pipeline.
+  770 windows, seven kinds for each of the 98 questions plus 84 masked
+  windows: 534 yes, 123 partly, 113 no. All 20 windows judged twice got their
+  first verdict again.
+- **Keys: not merged.** `v3-keys.json`, the answer keys with their reference
+  lists, doesn't exist. The keys were judged, but not merged before the
+  wrap-up, so `verify` reports them missing.

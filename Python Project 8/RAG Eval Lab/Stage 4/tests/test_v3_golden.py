@@ -3657,9 +3657,9 @@ def test_the_repository_reader_checks_origin_main_against_github_once_before_rea
     def git_run(stage, *args, text=True):
         calls.append(args)
         if args[0] == "log":  # the commits that changed the file, the last first (only it with -1), or nothing
-            if "repo:analysis/gone.py" in args:  # git failed: what it printed lists no commit
+            if ":(top)repo:analysis/gone.py" in args:  # git failed: what it printed lists no commit
                 return SimpleNamespace(returncode=128, stdout="e" * 40 + "\n")
-            pushed = ["c" * 40, "d" * 40] if "repo:../golden/v3-keys.json" in args else []
+            pushed = ["c" * 40, "d" * 40] if ":(top)repo:../golden/v3-keys.json" in args else []
             listed = pushed[:1] if "-1" in args else pushed + ["(not a commit)"] * bool(pushed)
             return SimpleNamespace(returncode=0, stdout="".join(f"{c}\n" for c in listed))
         return SimpleNamespace(returncode=0 if FP1 in args[1] or "origin/main" in args[1] else 128, stdout=b"bytes")
@@ -3678,13 +3678,13 @@ def test_the_repository_reader_checks_origin_main_against_github_once_before_rea
     log = ("log", "--format=%H", "origin/main", "--")
     assert calls == [("show", f"{FP1}:repo:pilot/labels.json"), ("show", f"{'a' * 40}:repo:pilot/labels.json"),
                      "ls-remote", ("sha256", "pilot/labels.json"), ("show", "origin/main:repo:../golden/v3-cited.yaml"),
-                     ("log", "-1", "--format=%H", "origin/main", "--", "repo:../golden/v3-keys.json"),
-                     ("log", "-1", "--format=%H", "origin/main", "--", "repo:../golden/v3-rekeys.json"),
-                     (*log, "repo:../golden/v3-keys.json"), (*log, "repo:../golden/v3-rekeys.json"),
-                     (*log, "repo:analysis/gone.py")]
+                     ("log", "-1", "--format=%H", "origin/main", "--", ":(top)repo:../golden/v3-keys.json"),
+                     ("log", "-1", "--format=%H", "origin/main", "--", ":(top)repo:../golden/v3-rekeys.json"),
+                     (*log, ":(top)repo:../golden/v3-keys.json"), (*log, ":(top)repo:../golden/v3-rekeys.json"),
+                     (*log, ":(top)repo:analysis/gone.py")]
     calls.clear()  # a fresh reader checks origin/main against GitHub before it lists a file's commits too
     assert v3.git_files().history("../golden/v3-keys.json") == ["c" * 40, "d" * 40]
-    assert calls == ["ls-remote", (*log, "repo:../golden/v3-keys.json")]
+    assert calls == ["ls-remote", (*log, ":(top)repo:../golden/v3-keys.json")]
 
     def no_git(stage):
         raise FileNotFoundError("git")
@@ -3692,6 +3692,36 @@ def test_the_repository_reader_checks_origin_main_against_github_once_before_rea
     monkeypatch.setattr(freeze, "check_remote", no_git)
     with pytest.raises(freeze.FreezeError, match="^git couldn't run"):
         v3.git_files().origin_sha256("pilot/labels.json")
+
+
+def test_the_repository_reader_finds_a_file_s_commits_from_stage_4_s_folder(monkeypatch, tmp_path) -> None:
+    # Real git, no network: git log reads a plain pathspec from its working directory, so the root-relative path
+    # _repo_path gives found nothing when run from Stage 4 (verify then said no commit had pushed v3-provenance.json).
+    import subprocess
+
+    from raglab import freeze
+
+    def git(*args: str) -> str:
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], cwd=tmp_path,
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    stage = tmp_path / "Project 8" / "Stage 4"
+    (stage / "analysis").mkdir(parents=True)
+    (tmp_path / "Project 8" / "golden").mkdir()
+    git("init", "-q")
+    for text in ("one", "two"):
+        (tmp_path / "Project 8" / "golden" / "v3-provenance.json").write_text(text, encoding="utf-8")
+        (stage / "analysis" / "v3_annotations.py").write_text(text, encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-q", "-m", text)
+    git("update-ref", "refs/remotes/origin/main", "HEAD")
+    commits = git("log", "--format=%H").split()
+    monkeypatch.setattr(freeze, "check_remote", lambda stage: None)
+    files = v3.git_files(stage)
+    assert files.last_commit("../golden/v3-provenance.json") == commits[0]
+    assert files.history("analysis/v3_annotations.py") == commits
+    assert files.shown(commits[1], "analysis/v3_annotations.py") == b"one"
+    assert files.last_commit("../golden/v3-keys.json") is None  # never pushed
 
 
 # ---------------------------------------------------------------------------------------------------- verify: FP4

@@ -1,0 +1,14 @@
+# CI installs requirements.txt under these pins: the library versions Stage 3's results were computed with,
+# as gate/expected.json records them (tests/test_gate.py checks the two agree). So the numbers and the data
+# cache's key change only when this file changes. Bump it deliberately, in its own pull request.
+# torch==2.15.0 also matches the CPU-only build, 2.15.0+cpu.
+torch==2.15.0
+transformers==5.22.1
+sentence-transformers==6.2.0
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface-hub==2.4.0
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+pyyaml==6.0.3
