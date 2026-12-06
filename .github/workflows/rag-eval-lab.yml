@@ -37,9 +37,8 @@ jobs:
   gate:
     name: Tests and retrieval gate
     runs-on: ubuntu-24.04
-    # From an empty cache, the real-model tests below took 116 s on the M5 Max (the gate then 1.5 s); at an
-    # estimated 3-6 times that here, roughly 10-20 minutes with installs, not yet timed. A run must finish to save
-    # the cache, so the limit leaves a wide margin.
+    # The first run, from an empty cache, took 14 minutes (the tests 11 min 51 s, the gate 5 s). A run must finish
+    # to save the cache, so the limit leaves a wide margin.
     timeout-minutes: 90
     defaults:
       run:

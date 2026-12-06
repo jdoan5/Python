@@ -1,5 +1,8 @@
 # Stage 6: a live demo
 
+**Live:** [rag-eval-lab.streamlit.app](https://rag-eval-lab.streamlit.app). When it has had no visitors for a
+while, Community Cloud puts it to sleep, and the next visitor wakes it with a click.
+
 A Streamlit app that shows what the earlier stages built and measured, with **no API key and no LLM call**:
 
 | Page | What it shows | Where it comes from |
@@ -102,25 +105,26 @@ on disk):
 | Search, BM25 | 0.1 ms |
 | Peak memory once the index is built (Streamlit and pandas imported too) | 902 MiB |
 
-On Community Cloud, **estimates, not measurements**, assuming one of its shared vCPUs is 2 to 4 times slower
-than an M5 Max core for this work:
+On Community Cloud, measured on 2026-12-05 with two questions right after the first deploy (the app's own
+timings):
 
-- The first deploy installs PyTorch (CPU), sentence-transformers and Streamlit: expect several minutes.
-- The first question after a start downloads about 220 MiB (216 MiB of models and about 3 MB of docs), then
-  imports and builds in roughly 5 to 15 s. Without the shipped vectors it would also embed every chunk, about
-  47 to 94 s, which is why they ship.
-- Each hhr question then takes roughly 2 to 4 s (the cross-encoder scores 100 pairs one at a time, as Stage 3
-  did, with Stage 3's fixed 4 torch threads); BM25 is instant.
-- Memory: about 0.9 GiB here. Streamlit documents Community Cloud's limits as approximate (as of February
-  2024): 690 MB minimum and 2.7 GB maximum memory, up to 2 CPU cores, 50 GB storage. The demo fits under the
-  maximum, not under the minimum.
+- The first question after a start fetched the docs, downloaded the models (about 220 MiB in all), imported
+  and built the index in 23 s. Without the shipped vectors it would also embed every chunk, an estimated 47 to
+  94 s there, which is why they ship.
+- The two hhr searches took 4.2 s and 4.8 s (the cross-encoder scores 100 pairs one at a time, as Stage 3
+  did, with Stage 3's fixed 4 torch threads); BM25 took 1 ms.
+- Memory was not measured there; it is about 0.9 GiB here. Streamlit documents Community Cloud's limits as
+  approximate (as of February 2024): 690 MB minimum and 2.7 GB maximum memory, up to 2 CPU cores, 50 GB
+  storage. The demo fits under the maximum, not under the minimum.
 
 ## Limits
 
-- Run only here, on Python 3.14.7 and macOS: every file parses as Python 3.12 (`tests/test_demo.py`) and
-  `pyproject.toml` requires 3.12 or later, but no 3.12 interpreter ran it.
-- The corpus fetch uses `git`, as Stage 3's does. If the host has no `git`, Ask the docs says search isn't
-  available, with the error under "What went wrong", and asking again retries; the other two pages still work.
+- The tests ran only here, on Python 3.14.7 and macOS: every file parses as Python 3.12 (`tests/test_demo.py`)
+  and `pyproject.toml` requires 3.12 or later. The live app, on Community Cloud's Linux, was checked by hand
+  (all three pages, 2026-12-05).
+- The corpus fetch uses `git`, as Stage 3's does; Community Cloud's host has it. On a host without `git`, Ask
+  the docs says search isn't available, with the error under "What went wrong", and asking again retries; the
+  other two pages still work.
 - One index per server process, shared by every visitor. Visitors' questions run at the same time in separate
   threads and share the host's CPUs; each hhr search uses Stage 3's 4 torch threads.
 - hhr always lists the 5 closest sections, even when the docs don't answer the question: it has no relevance

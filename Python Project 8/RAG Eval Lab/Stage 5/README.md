@@ -217,13 +217,12 @@ at the repository root:
   When the key misses, the newest cache with the same OS and library versions
   is restored, and the run saves an updated one. The data cache is saved only
   after the tests and the gate have run.
-- **Time, estimated:** no run on GitHub has been timed yet.
-  - From an empty cache, the real-model tests CI runs took 116 s on the M5
-    Max, and the gate 1.5 s after them (Linux simulated, timed once). A 4-vCPU
-    Linux runner may be 3–6 times slower at this one-text-at-a-time
-    inference, so with installs and downloads such a run should take roughly
-    10–20 minutes.
-  - With the cache restored, roughly 5–10 minutes, mostly installs.
+- **Time:** the first run on GitHub (2026-12-05, `ubuntu-24.04`, empty
+  cache) took 13 min 46 s: installs 63 s, fetching the docs and the models
+  12 s, the tests 11 min 51 s (407 passed, 5 skipped, 2 deselected) and the
+  gate 5 s.
+  - With the cache restored, a run should take a few minutes, mostly installs
+    and the tests; not timed yet.
   - The job times out at 90 minutes. A run that times out saves no cache, so
     the limit leaves a wide margin.
 
@@ -302,10 +301,10 @@ Stage 3's tests changed as follows:
 
 - **Retrieval only.** The gate says nothing about the answers Stage 4
   generates, or their citations.
-- **The expectations come from one Mac.** Until CI has run, it is unknown
-  whether Linux moves any question. If it does, each move is listed. If
-  moves keep appearing, expectations derived on Linux would be the fix, and
-  that isn't done here.
+- **The expectations come from one Mac.** CI's first run, on Linux x86_64,
+  matched them exactly: no question moved on any metric. If a later
+  environment moves some, each move is listed, and if moves keep appearing,
+  expectations derived on Linux would be the fix, which isn't done here.
 - **CI's platform differs.** CI pins the library versions Stage 3's results
   came from, but runs them on Linux x86_64, with the CPU build of torch and
   the newest Python 3.14 that `actions/setup-python` offers, not on macOS
