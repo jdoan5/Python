@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     app_name: str = "Hello-Prod-FastAPI"
     environment: str = "local"
-    debug: bool = True
+    debug: bool = False
 
     class Config:
         env_file = ".env"

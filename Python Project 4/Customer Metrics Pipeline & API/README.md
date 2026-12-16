@@ -1,6 +1,6 @@
 # Customer Metrics Pipeline & API
 A small, reviewer-friendly project that:
-1) **builds a churn-style model** from a customer CSV via a simple ETL/feature pipeline, and  
+1) **builds a churn-style model** from generated customer data with a one-command pipeline, and  
 2) **serves predictions** through a **FastAPI** endpoint with saved artifacts.
 
 This repo is intentionally lightweight: clear run steps, visible outputs, and a simple API surface.
@@ -8,7 +8,7 @@ This repo is intentionally lightweight: clear run steps, visible outputs, and a 
 ---
 
 ## What this project demonstrates
-- **ETL → features → model training → saved artifacts** (model + feature schema)
+- **Synthetic data → model training → saved artifacts** (model + feature schema)
 - **FastAPI inference service** loading the saved artifacts
 - A reproducible, “easy to evaluate” workflow (single command to rebuild artifacts)
 
@@ -24,48 +24,32 @@ Customer Metrics Pipeline & API/
 │  │  └─ main.py
 │  ├─ pipeline/
 │  │  ├─ __init__.py
-│  │  ├─ ingest_customers.py
-│  │  ├─ build_features.py
 │  │  └─ train_model.py
+│  ├─ data/
+│  │  └─ customers_synthetic.csv
 │  ├─ artifacts/
 │  │  ├─ customer_churn_model.joblib
 │  │  └─ feature_columns.json
 │  ├─ __init__.py
 │  └─ config.py
-├─ data/
-│  ├─ raw/
-│  │  └─ customers_raw.csv
-│  ├─ processed/
-│  │  └─ customers_features.csv
-│  └─ models/
-│     ├─ churn_model.joblib
-│     └─ feature_columns.json
+├─ data/                  # sample and placeholder files, not used by the code
 ├─ README.md
 ├─ requirements.txt
 └─ run_pipeline.py
 ```
-
-> Note on artifacts: this project may write **two copies** of artifacts:
-> - `customer_metrics/artifacts/` (used by the API at runtime)
-> - `data/models/` (a convenient, “easy to find” export for reviewers)
->
-> If you prefer only one location, keep `customer_metrics/artifacts/` as the source of truth and remove/ignore `data/models/`.
 
 ---
 
 ## Pipeline flow (Mermaid)
 ```mermaid
 flowchart TD
-  A[data/raw/customers_raw.csv] --> B[ingest_customers.py]
-  B --> C[build_features.py]
-  C --> D[train_model.py]
+  A[run_pipeline.py] --> B[train_model.py]
+  B -->|generates 5,000 customers| C[customer_metrics/data/customers_synthetic.csv]
+  C -->|trains| D[Logistic regression]
   D --> E[customer_metrics/artifacts/customer_churn_model.joblib]
-  D --> F[customer_metrics/artifacts/feature_columns.json]
-  C --> G[data/processed/customers_features.csv]
-  D --> H[data/models/churn_model.joblib]
-  D --> I[data/models/feature_columns.json]
-  E --> J[FastAPI API service]
-  F --> J
+  B --> F[customer_metrics/artifacts/feature_columns.json]
+  E --> G[FastAPI API service]
+  F --> G
 ```
 
 ---
@@ -91,7 +75,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 3) Rebuild artifacts (ETL → features → model)
+### 3) Rebuild artifacts (data → model)
 ```bash
 python run_pipeline.py
 ```
@@ -99,8 +83,7 @@ python run_pipeline.py
 After the run, you should see:
 - `customer_metrics/artifacts/customer_churn_model.joblib`
 - `customer_metrics/artifacts/feature_columns.json`
-- `data/processed/customers_features.csv`
-- (optional export) `data/models/*`
+- `customer_metrics/data/customers_synthetic.csv`
 
 ---
 
@@ -127,7 +110,7 @@ The API expects a JSON payload matching the feature schema used by the model.
 
 Recommended way to confirm the expected inputs:
 - Open `customer_metrics/artifacts/feature_columns.json`
-- Inspect the raw columns in `data/raw/customers_raw.csv`
+- Inspect the columns in `customer_metrics/data/customers_synthetic.csv` (all except `churn`, which is the label)
 
 Example request:
 ```bash
@@ -149,7 +132,7 @@ Example response (the exact probability depends on the trained model):
 }
 ```
 
-A missing field, or a value outside these limits, returns `422`: `age` 0–120, `is_premium` 0 or 1, the other three 0 or more.
+A missing field, or a value outside these limits, returns `422`: `age` 0–120, `is_premium` 0 or 1, the other three 0 or more. All except `avg_monthly_spend` must be whole numbers.
 
 ---
 
@@ -167,7 +150,7 @@ npx -y @usebruno/cli run --env local
 ## What to review (fast evaluator guide)
 If you only have 2–3 minutes:
 1. `run_pipeline.py` — single entrypoint for rebuild
-2. `customer_metrics/pipeline/*` — ingestion → features → training
+2. `customer_metrics/pipeline/train_model.py` — data generation → training → saved artifacts
 3. `customer_metrics/api/main.py` — model loading + `/health` + `/score_customer`
 4. `customer_metrics/artifacts/` — saved model + schema
 

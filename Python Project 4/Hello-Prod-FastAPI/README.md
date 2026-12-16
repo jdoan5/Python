@@ -65,7 +65,7 @@ pip install -r requirements.txt
 
 ### 2) Run the API (dev)
 
-Option A — use the script:
+Option A — use the script (macOS / Linux):
 ```bash
 ./run_dev.sh
 ```
@@ -145,4 +145,5 @@ flowchart TD
 ## Notes
 
 - `app/config.py` typically centralizes settings (env vars, defaults). If you add env vars later, document them here.
+- Unexpected errors return a JSON `500`. To get the full traceback in the response while developing, set `DEBUG=true` in the environment or in a `.env` file in this folder, then restart the server.
 - Keep `tests/` aligned with your public endpoints so reviewers can run `python -m pytest` and trust the health checks.

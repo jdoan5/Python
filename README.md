@@ -15,11 +15,11 @@ cases, a `requirements.txt`.
 Small desktop apps built with Tkinter:
 
 - **Simple Calculator**  
-  `Python Project 2/Calculator/Simple Calculator.py`  
+  `Python Project 4/Calculator/Simple Calculator.py`  
   Basic four-function calculator with clear / clear-entry and decimal support.
 
 - **Scientific Calculator**  
-  `Python Project 2/Calculator/Scientific Calculator.py`  
+  `Python Project 4/Calculator/Scientific Calculator.py`  
   Adds scientific operations (`x²`, `1/x`, `sin`, `cos`, `tan`, `log₁₀`, etc.), improved keyboard
   handling, and safer expression evaluation.
 
@@ -32,12 +32,12 @@ Small desktop apps built with Tkinter:
 Projects that take CSV-style data, clean it, and prepare it for dashboards or analysis:
 
 - **Popular Baby Names – Dashboard Prep**  
-  `Python Project 2/Popular Baby Names with Looker Studio Dashboard/`  
+  `Python Project 4/Popular Baby Names with Dashboard/`  
   Cleans NYC baby name data, labels trends (New / Rising / Falling / Stable), and exports a tidy
   CSV for use in Looker Studio / Google Data Studio.
 
 - **Customer Churn (Cars)**  
-  `Python Project 2/Customer Churn (Cars)/`  
+  `Python Project 4/Customer Churn (Cars)/`  
   Synthetic churn dataset for car owners. Uses TF-IDF features plus numeric/categorical variables and
   a Logistic Regression baseline. Includes CLI scripts `train.py` and `predict.py` for training and
   scoring CSV files.
@@ -47,12 +47,12 @@ Projects that take CSV-style data, clean it, and prepare it for dashboards or an
 Projects that expose Python logic via HTTP APIs:
 
 - **Hello-Prod-FastAPI**  
-  `Python Project 2/Hello-Prod-FastAPI/`  
+  `Python Project 4/Hello-Prod-FastAPI/`  
   A small FastAPI template organized for “production style”: app-factory pattern, versioned routers,
   environment-based settings, and centralized error handling.
 
 - **Customer Metrics Pipeline & API**  
-  `Python Project 2/Customer Metrics Pipeline & API/`  
+  `Python Project 4/Customer Metrics Pipeline & API/`  
   Example churn pipeline that trains a simple model on customer metrics, saves artifacts, and exposes
   a `/score_customer` endpoint with interactive docs at `/docs`.
 
