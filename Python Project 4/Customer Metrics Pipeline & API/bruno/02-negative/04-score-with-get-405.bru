@@ -1,0 +1,21 @@
+meta {
+  name: Scoring needs POST
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/score_customer
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 405
+}
+
+tests {
+  test("the error says which method is allowed", function () {
+    expect(res.getHeader("allow")).to.equal("POST");
+  });
+}

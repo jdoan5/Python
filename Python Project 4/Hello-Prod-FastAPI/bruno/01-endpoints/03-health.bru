@@ -1,0 +1,26 @@
+meta {
+  name: Health
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/health
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq ok
+  res.body.app: isString
+  res.body.env: isString
+}
+
+tests {
+  test("timestamp is the current time in UTC", function () {
+    const stamp = res.getBody().timestamp;
+    expect(stamp).to.match(/\+00:00$/);
+    expect(Math.abs(Date.now() - Date.parse(stamp))).to.be.below(5 * 1000);
+  });
+}

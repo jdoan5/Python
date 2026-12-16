@@ -1,0 +1,40 @@
+meta {
+  name: Score a loyal customer
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/score_customer
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "age": 45,
+    "tenure_months": 24,
+    "avg_monthly_spend": 120.0,
+    "num_support_tickets": 1,
+    "is_premium": 1
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.churn_label: eq 0
+  res.body.churn_probability: gt 0
+  res.body.churn_probability: lt 0.5
+}
+
+tests {
+  test("features are scored in the order the model was trained on", function () {
+    expect(res.getBody().feature_order).to.deep.equal([
+      "age",
+      "tenure_months",
+      "avg_monthly_spend",
+      "num_support_tickets",
+      "is_premium"
+    ]);
+  });
+}

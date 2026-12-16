@@ -17,6 +17,7 @@ This repo is intentionally lightweight: clear run steps, visible outputs, and a 
 ## Repository layout (as in this folder)
 ```text
 Customer Metrics Pipeline & API/
+├─ bruno/
 ├─ customer_metrics/
 │  ├─ api/
 │  │  ├─ __init__.py
@@ -73,12 +74,16 @@ flowchart TD
 These steps rebuild outputs from scratch and are the simplest “reviewer path.”
 
 ### 1) Create a virtual environment
+macOS / Linux:
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Windows:
+```powershell
 python -m venv .venv
-# Windows:
-# .venv\Scripts\activate
-# macOS/Linux:
-# source .venv/bin/activate
+.venv\Scripts\activate
 ```
 
 ### 2) Install dependencies
@@ -117,20 +122,44 @@ OpenAPI docs:
 
 ---
 
-## How to call `/predict`
+## How to call `/score_customer`
 The API expects a JSON payload matching the feature schema used by the model.
 
 Recommended way to confirm the expected inputs:
 - Open `customer_metrics/artifacts/feature_columns.json`
 - Inspect the raw columns in `data/raw/customers_raw.csv`
 
-Example request (shape only — update keys to match your `feature_columns.json`):
+Example request:
 ```bash
-curl -X POST "http://127.0.0.1:8000/predict"   -H "Content-Type: application/json"   -d '{
-    "feature_1": 123,
-    "feature_2": "A",
-    "feature_3": 45.6
+curl -X POST "http://127.0.0.1:8000/score_customer"   -H "Content-Type: application/json"   -d '{
+    "age": 45,
+    "tenure_months": 24,
+    "avg_monthly_spend": 120.0,
+    "num_support_tickets": 1,
+    "is_premium": 1
   }'
+```
+
+Example response (the exact probability depends on the trained model):
+```json
+{
+  "churn_probability": 0.0323,
+  "churn_label": 0,
+  "feature_order": ["age", "tenure_months", "avg_monthly_spend", "num_support_tickets", "is_premium"]
+}
+```
+
+A missing field, or a value outside these limits, returns `422`: `age` 0–120, `is_premium` 0 or 1, the other three 0 or more.
+
+---
+
+## Test with Bruno
+The `bruno/` folder is a [Bruno](https://www.usebruno.com/) collection that covers both endpoints and every input limit.
+
+With the API running on port 8000, open the `bruno` folder in the Bruno app, pick the `local` environment and run the collection. Or use the command line (needs Node.js):
+```bash
+cd bruno
+npx -y @usebruno/cli run --env local
 ```
 
 ---
@@ -139,11 +168,11 @@ curl -X POST "http://127.0.0.1:8000/predict"   -H "Content-Type: application/jso
 If you only have 2–3 minutes:
 1. `run_pipeline.py` — single entrypoint for rebuild
 2. `customer_metrics/pipeline/*` — ingestion → features → training
-3. `customer_metrics/api/main.py` — model loading + `/health` + `/predict`
+3. `customer_metrics/api/main.py` — model loading + `/health` + `/score_customer`
 4. `customer_metrics/artifacts/` — saved model + schema
 
 ---
 
 ## Notes / assumptions (honest scope)
 - This is a **portfolio-style** pipeline and inference service: the goal is clarity and reproducibility over production scale.
-- If you want to harden this further: add unit tests, schema validation on inputs, and a minimal CI workflow (lint + tests).
+- If you want to harden this further: add unit tests and a minimal CI workflow (lint + tests).

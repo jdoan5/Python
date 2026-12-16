@@ -1,0 +1,22 @@
+meta {
+  name: Swagger UI
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/docs
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("serves the interactive docs page as HTML", function () {
+    expect(res.getHeader("content-type")).to.contain("text/html");
+    expect(res.getBody()).to.contain("/openapi.json");
+  });
+}

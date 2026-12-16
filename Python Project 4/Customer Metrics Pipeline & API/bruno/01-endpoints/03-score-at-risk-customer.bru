@@ -1,0 +1,28 @@
+meta {
+  name: Score an at-risk customer
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/score_customer
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "age": 60,
+    "tenure_months": 1,
+    "avg_monthly_spend": 19.99,
+    "num_support_tickets": 10,
+    "is_premium": 0
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.churn_label: eq 1
+  res.body.churn_probability: gte 0.5
+  res.body.churn_probability: lt 1
+}

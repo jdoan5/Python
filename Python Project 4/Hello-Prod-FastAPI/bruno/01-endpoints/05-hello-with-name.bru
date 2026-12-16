@@ -1,0 +1,20 @@
+meta {
+  name: Hello (with a name)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/hello?name=Bruno
+  body: none
+  auth: none
+}
+
+params:query {
+  name: Bruno
+}
+
+assert {
+  res.status: eq 200
+  res.body.message: eq Hello, Bruno
+}

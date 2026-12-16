@@ -1,0 +1,34 @@
+meta {
+  name: Every field is required
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/score_customer
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 422
+}
+
+tests {
+  test("the error names all five fields", function () {
+    const fields = res.getBody().detail.map(function (error) {
+      return error.loc.join(".");
+    });
+    expect(fields).to.have.members([
+      "body.age",
+      "body.tenure_months",
+      "body.avg_monthly_spend",
+      "body.num_support_tickets",
+      "body.is_premium"
+    ]);
+  });
+}

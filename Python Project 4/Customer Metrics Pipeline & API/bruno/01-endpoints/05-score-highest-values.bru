@@ -1,0 +1,26 @@
+meta {
+  name: Highest allowed values accepted
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/score_customer
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "age": 120,
+    "tenure_months": 24,
+    "avg_monthly_spend": 120.0,
+    "num_support_tickets": 1,
+    "is_premium": 1
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.churn_label: in 0, 1
+}

@@ -1,0 +1,37 @@
+meta {
+  name: Values above the maximum rejected
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/score_customer
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "age": 121,
+    "tenure_months": 24,
+    "avg_monthly_spend": 120.0,
+    "num_support_tickets": 1,
+    "is_premium": 2
+  }
+}
+
+assert {
+  res.status: eq 422
+}
+
+tests {
+  test("the error names only the two fields that have a maximum", function () {
+    const fields = res.getBody().detail.map(function (error) {
+      return error.loc.join(".");
+    });
+    expect(fields).to.have.members([
+      "body.age",
+      "body.is_premium"
+    ]);
+  });
+}

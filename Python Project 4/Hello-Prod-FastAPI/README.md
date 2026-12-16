@@ -21,6 +21,7 @@ Hello-Prod-FastAPI/
 │  └─ api/
 │     ├─ __init__.py
 │     └─ v1.py
+├─ bruno/
 ├─ tests/
 │  └─ test_health.py
 ├─ requirements.txt
@@ -46,7 +47,7 @@ Hello-Prod-FastAPI/
 ```bash
 cd Hello-Prod-FastAPI
 rm -rf .venv
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
@@ -55,7 +56,7 @@ pip install -r requirements.txt
 **Windows (PowerShell)**
 ```powershell
 cd Hello-Prod-FastAPI
-rmdir /s /q .venv
+Remove-Item -Recurse -Force .venv -ErrorAction SilentlyContinue
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -76,22 +77,36 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 ### 3) Smoke test locally
 
+Leave the server running, open a second terminal in the project folder and activate the environment there too: `source .venv/bin/activate` (Windows: `.\.venv\Scripts\Activate.ps1`).
+
 Open:
 - Swagger UI: `http://127.0.0.1:8000/docs`
 - ReDoc: `http://127.0.0.1:8000/redoc`
 
 Or via curl:
 ```bash
-curl -s http://127.0.0.1:8000/health | python -m json.tool
+curl -s http://127.0.0.1:8000/api/v1/health | python -m json.tool
 ```
 
 ### 4) Run tests
 
 ```bash
-pytest -q
+pip install pytest httpx
+python -m pytest -q
 ```
 
 If tests fail after dependency changes, repeat step (1) to rebuild the environment.
+
+### 5) Test with Bruno
+
+The `bruno/` folder is a [Bruno](https://www.usebruno.com/) collection that covers every API route and the Swagger page, plus the 404 and 405 cases.
+
+With the API running on port 8000, open the `bruno` folder in the Bruno app, pick the `local` environment and run the collection. Or use the command line (needs Node.js):
+
+```bash
+cd bruno
+npx -y @usebruno/cli run --env local
+```
 
 ---
 
@@ -99,7 +114,7 @@ If tests fail after dependency changes, repeat step (1) to rebuild the environme
 
 These are the common “reviewer” endpoints in this repo:
 
-- `GET /health` — health check used by tests and smoke checks
+- `GET /api/v1/health` — health check used by tests and smoke checks
 - `GET /docs` — Swagger UI (OpenAPI)
 
 (Additional routes live under `app/api/v1.py`.)
@@ -130,4 +145,4 @@ flowchart TD
 ## Notes
 
 - `app/config.py` typically centralizes settings (env vars, defaults). If you add env vars later, document them here.
-- Keep `tests/` aligned with your public endpoints so reviewers can run `pytest` and trust the health checks.
+- Keep `tests/` aligned with your public endpoints so reviewers can run `python -m pytest` and trust the health checks.

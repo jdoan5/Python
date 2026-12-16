@@ -1,0 +1,40 @@
+meta {
+  name: Values below the minimum rejected
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/score_customer
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "age": -1,
+    "tenure_months": -1,
+    "avg_monthly_spend": -0.01,
+    "num_support_tickets": -1,
+    "is_premium": -1
+  }
+}
+
+assert {
+  res.status: eq 422
+}
+
+tests {
+  test("the error names all five fields", function () {
+    const fields = res.getBody().detail.map(function (error) {
+      return error.loc.join(".");
+    });
+    expect(fields).to.have.members([
+      "body.age",
+      "body.tenure_months",
+      "body.avg_monthly_spend",
+      "body.num_support_tickets",
+      "body.is_premium"
+    ]);
+  });
+}

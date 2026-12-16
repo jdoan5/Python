@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 from app.config import settings
 
-router = APIRouter(prefix="/api/vi", tags=["v1"])
+router = APIRouter(prefix="/api/v1", tags=["v1"])
 
 @router.get("/health", summary="Health Check")
 async def health_check():

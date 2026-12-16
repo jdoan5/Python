@@ -1,0 +1,26 @@
+meta {
+  name: Lowest allowed values accepted
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/score_customer
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "age": 0,
+    "tenure_months": 0,
+    "avg_monthly_spend": 0,
+    "num_support_tickets": 0,
+    "is_premium": 0
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.churn_label: in 0, 1
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Hello (default name)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/hello
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.message: eq Hello, World
+  res.body.env: isString
+}

@@ -1,0 +1,31 @@
+meta {
+  name: Every API path is under v1
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/openapi.json
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("the versioned routes are published", function () {
+    expect(Object.keys(res.getBody().paths)).to.include.members([
+      "/api/v1/health",
+      "/api/v1/hello"
+    ]);
+  });
+  test("no API route sits outside /api/v1", function () {
+    // Catches a mistyped prefix, such as /api/vi.
+    const stray = Object.keys(res.getBody().paths).filter(function (path) {
+      return path !== "/" && !path.startsWith("/api/v1/");
+    });
+    expect(stray).to.deep.equal([]);
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Health is read-only
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/health
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 405
+}
+
+tests {
+  test("the error says which method is allowed", function () {
+    expect(res.getHeader("allow")).to.equal("GET");
+  });
+}
