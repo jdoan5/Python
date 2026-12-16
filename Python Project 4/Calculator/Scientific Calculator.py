@@ -177,7 +177,7 @@ class ScientificCalculator(tk.Tk):
     def _calculate(self):
         expr = self.expression.get()
 
-        # safe evaluation environment
+        # names an expression can use (Python's built-ins are removed below)
         env = {
             "sin": math.sin,
             "cos": math.cos,

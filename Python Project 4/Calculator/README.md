@@ -3,7 +3,7 @@
 Two desktop calculators built with **Python** and **Tkinter**:
 
 - **Simple Calculator** — standard four operations + clear/backspace + keyboard support  
-- **Scientific Calculator** — extended functions (trig/log/powers), safer expression handling, and richer keyboard shortcuts
+- **Scientific Calculator** — extended functions (trig/log/powers), constants, and an **Ans** key for the last result
 
 No third‑party dependencies are required to run either app from source.
 
@@ -51,15 +51,17 @@ py "Scientific Calculator.py"
 ### Simple Calculator
 - Basic operations: `+`, `−`, `×`, `÷`, decimals (`.`)
 - Utility keys: **C** (clear all), **CE** (clear entry), **⌫** (backspace)
-- Unary keys: **x²** (square), **1/x** (reciprocal), **+/−** (negate)
-- Percent key with calculator-style behavior (example: `200 + 10% → 220`)
-- Keyboard support: `0–9 . + - * / ( )` and Enter/Esc/Backspace
+- Keyboard support: `0–9 . + - * / ( )`, `x` for multiply, and Enter/Esc/Backspace
+- Allow-listed evaluation: only digits, `.`, `+ - * / ( )` and spaces are ever calculated; other characters you type are ignored
 
 ### Scientific Calculator
-Includes the Simple Calculator behavior plus:
-- Scientific functions (e.g., trig, inverse trig, logarithms, powers)
-- Improved keyboard handling and clear-entry behavior
-- Safer evaluation via allow-listed input patterns (to avoid arbitrary code execution)
+A separate app that you use with its on-screen buttons:
+- Scientific functions: sin/cos/tan and their inverses (in radians), ln, log₁₀, √, powers and factorial
+- **x²** and **x³** go after a number; the other function keys, including **1/x** and **x!**, go before it and open a bracket that you close with **)**
+- **+/−** adds or removes a minus sign at the front of the display
+- Constants **π** and **e**, **Rand** (random number from 0 to 1) and **Ans** (the last result)
+- Utility keys: **C** (clear everything, including the last result), **CE** (clear the display), **⌫** (backspace)
+- **=** evaluates the display with Python’s built-ins removed and a fixed table of math functions
 
 ---
 

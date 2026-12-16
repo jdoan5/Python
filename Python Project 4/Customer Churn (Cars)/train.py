@@ -187,8 +187,7 @@ def main():
             max_features=5000
         )),
         ("logreg", LogisticRegression(
-            max_iter=1000,
-            n_jobs=-1
+            max_iter=1000
         )),
     ])
 

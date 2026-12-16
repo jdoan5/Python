@@ -35,8 +35,9 @@ Script: `prepare_baby_names.py`
 This script:
 
 1. Loads `Popular_Baby_Names.csv`.
-2. Cleans and normalizes columns (names, types, and values).
-3. Aggregates duplicates by `(Year, Gender, Ethnicity, FirstName)`.
+2. Removes exact duplicate rows (the raw file repeats every 2011–2014 row 7 or 8 times).
+3. Uses one spelling per name and ethnic group in every year, then combines rows by
+   `(Year, Gender, Ethnicity, FirstName)`.
 4. Computes **year-over-year change** in counts for each name.
 5. Assigns a **trend label**:
 
@@ -49,7 +50,7 @@ This script:
 
    - `baby_names_trend.csv`
 
-Both the Looker Studio dashboard and the Dash app read from this file.
+The Dash app reads this file directly. The Looker Studio dashboard reads an uploaded copy, so upload the new file after each run.
 
 ---
 

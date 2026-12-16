@@ -20,8 +20,8 @@ Small desktop apps built with Tkinter:
 
 - **Scientific Calculator**  
   `Python Project 4/Calculator/Scientific Calculator.py`  
-  Adds scientific operations (`x²`, `1/x`, `sin`, `cos`, `tan`, `log₁₀`, etc.), improved keyboard
-  handling, and safer expression evaluation.
+  Adds scientific operations (`x²`, `1/x`, `sin`, `cos`, `tan`, `log₁₀`, etc.) and an `Ans` key that
+  reuses the last result.
 
 - **Unit Converter App**  
   `Python Project 2/Unit Converter App/`  
