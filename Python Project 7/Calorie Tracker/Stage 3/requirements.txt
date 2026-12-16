@@ -1,2 +1,2 @@
-Django==6.0.8
+Django==6.0.11
 djangorestframework==3.18.2
