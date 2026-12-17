@@ -253,19 +253,4 @@ Then go to `http://127.0.0.1:8000/` in the browser.
 
 ---
 
-## 7. How to present this on a portfolio
-
-For a portfolio or GitHub README, you can:
-
-- Link to or embed **screenshots per stage**:
-  - Stage 1 – Swagger UI for `/score_profile`
-  - Stage 2 – UI showing a “low risk” result
-  - Stage 3 – UI showing “high risk” + AI coach answer with “Grounded tips from KB”
-- Emphasize the progression:
-  - Data → model → API → UI → RAG layer
-- Highlight engineering decisions:
-  - Typed Pydantic models and schemas
-  - Separation of concerns (`features.py`, `model.py`, `rag.py`)
-  - Dockerized runtime for easy local demo
-
 This README is intended as the **top‑level summary** that explains how the three stages relate, while each stage folder keeps its own more detailed `README` focused on that step.

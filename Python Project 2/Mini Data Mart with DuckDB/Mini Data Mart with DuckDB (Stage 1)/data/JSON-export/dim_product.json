@@ -1,0 +1,13 @@
+[
+	{"product_id":10,"product_name":"Laptop","category":"Electronics"},
+	{"product_id":11,"product_name":"Headphones","category":"Electronics"},
+	{"product_id":12,"product_name":"Desk Chair","category":"Furniture"},
+	{"product_id":13,"product_name":"Energy Drink","category":"Beverages"},
+	{"product_id":14,"product_name":"Coffee Maker","category":"Appliances"},
+	{"product_id":15,"product_name":"Toaster","category":"Appliances"},
+	{"product_id":16,"product_name":"Television","category":"Electronics"},
+	{"product_id":17,"product_name":"Smartphone","category":"Electronics"},
+	{"product_id":18,"product_name":"Tablet","category":"Electronics"},
+	{"product_id":19,"product_name":"Laptop Bag","category":"Accessories"},
+	{"product_id":20,"product_name":"Mouse Pad","category":"Accessories"}
+]

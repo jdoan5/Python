@@ -19,7 +19,7 @@ class UnitApp(tk.Tk):
         container.grid_columnconfigure(0, weight=1)
 
         self.frames = {}
-        for Page in (MainMenu, BodyMassIndexPage, CurrencyPage, DataSizePage, TemperaturePage):
+        for Page in (MainMenu, BodyMassIndexPage, CurrencyPage, DataSizePage, TemperaturePage, TimePage, WeightPage):
             name = Page.__name__
             frame = Page(parent=container, controller=self)
             self.frames[name] = frame
@@ -761,6 +761,123 @@ class TemperaturePage(ttk.Frame):
 
         self.result_var.set(f"{val:g} {from_u} = {result:.3f} {to_u}")
 
+class FactorPage(ttk.Frame):
+    """Shared page for units that differ only by a factor."""
+    TITLE = ""
+    START = ("", "")  # units selected at the start
+    UNITS = []  # (label, size in the base unit)
+
+    def __init__(self, parent, controller):
+        super().__init__(parent, padding=14)
+        self.controller = controller
+        names = [name for name, _ in self.UNITS]
+
+        header = ttk.Label(self, text=self.TITLE, font=("Segoe UI", 14, "bold"))
+        back_btn = ttk.Button(
+            self, text="↩ Back to Main Menu",
+            command=lambda: controller.show_frame("MainMenu")
+        )
+
+        self.value_var = tk.StringVar()
+        self.from_unit = tk.StringVar(value=self.START[0])
+        self.to_unit = tk.StringVar(value=self.START[1])
+        self.result_var = tk.StringVar(value="")
+
+        value_label = ttk.Label(self, text="Value:")
+        value_entry = ttk.Entry(self, textvariable=self.value_var, width=20)
+
+        from_label = ttk.Label(self, text="From:")
+        from_combo = ttk.Combobox(self, values=names, textvariable=self.from_unit, state="readonly", width=20)
+
+        to_label = ttk.Label(self, text="To:")
+        to_combo = ttk.Combobox(self, values=names, textvariable=self.to_unit, state="readonly", width=20)
+
+        convert_btn = ttk.Button(self, text="Convert", command=self.convert)
+        swap_btn = ttk.Button(self, text="↔ Swap", command=self.swap_units)
+
+        result_caption = ttk.Label(self, text="Result:")
+        result_label = tk.Label(
+            self, textvariable=self.result_var,
+            font=("Segoe UI", 11, "bold"),
+            fg="#ffffff", bg="#333333",
+            padx=10, pady=6, anchor="w"
+        )
+
+        header.grid(row=0, column=0, columnspan=2, pady=(6, 10), sticky="w")
+        back_btn.grid(row=0, column=3, pady=(6, 10), sticky="e")
+
+        value_label.grid(row=1, column=0, padx=(0, 10), pady=6, sticky="e")
+        value_entry.grid(row=1, column=1, pady=6, sticky="w")
+
+        from_label.grid(row=2, column=0, padx=(0, 10), pady=6, sticky="e")
+        from_combo.grid(row=2, column=1, pady=6, sticky="w")
+
+        to_label.grid(row=3, column=0, padx=(0, 10), pady=6, sticky="e")
+        to_combo.grid(row=3, column=1, pady=6, sticky="w")
+
+        convert_btn.grid(row=4, column=0, pady=12, sticky="e")
+        swap_btn.grid(row=4, column=1, pady=12, sticky="w")
+
+        result_caption.grid(row=5, column=0, padx=(0, 10), pady=(10, 0), sticky="e")
+        result_label.grid(row=5, column=1, columnspan=3, pady=(10, 0), sticky="we")
+
+        for col in range(4):
+            self.grid_columnconfigure(col, weight=1)
+
+    @staticmethod
+    def fmt(x: float) -> str:
+        # Plain numbers; scientific notation only for very small or very large ones
+        if x == 0:
+            return "0"
+        ax = abs(x)
+        if not 1e-9 <= ax < 1e15:
+            return f"{x:.6g}"
+        places = 12 if ax < 0.001 else 9 if ax < 1 else 6 if ax < 1e6 else 2
+        return f"{x:,.{places}f}".rstrip("0").rstrip(".")
+
+    def swap_units(self):
+        a = self.from_unit.get()
+        self.from_unit.set(self.to_unit.get())
+        self.to_unit.set(a)
+        self.result_var.set("")
+
+    def convert(self):
+        try:
+            val = float((self.value_var.get() or "").replace(",", ""))
+        except ValueError:
+            messagebox.showerror("Invalid input", "Please enter a numeric value.")
+            return
+
+        size = dict(self.UNITS)
+        result = val * size[self.from_unit.get()] / size[self.to_unit.get()]
+        self.result_var.set(f"{self.fmt(val)} {self.from_unit.get()} = {self.fmt(result)} {self.to_unit.get()}")
+
+
+class TimePage(FactorPage):
+    TITLE = "Time Converter"
+    START = ("Hours (h)", "Minutes (min)")
+    UNITS = [
+        ("Milliseconds (ms)", 0.001),
+        ("Seconds (s)", 1),
+        ("Minutes (min)", 60),
+        ("Hours (h)", 3600),
+        ("Days (d)", 86400),
+        ("Weeks (wk)", 604800),
+    ]
+
+
+class WeightPage(FactorPage):
+    TITLE = "Weight Converter"
+    START = ("Kilograms (kg)", "Pounds (lb)")
+    UNITS = [
+        ("Milligrams (mg)", 0.000001),
+        ("Grams (g)", 0.001),
+        ("Kilograms (kg)", 1),
+        ("Metric tons (t)", 1000),
+        ("Ounces (oz)", 0.45359237 / 16),
+        ("Pounds (lb)", 0.45359237),
+        ("Stones (st)", 0.45359237 * 14),
+    ]
 
 
 if __name__ == "__main__":

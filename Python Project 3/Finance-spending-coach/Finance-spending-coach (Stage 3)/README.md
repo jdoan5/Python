@@ -22,8 +22,7 @@ Finance-spending-coach (Stage 3)/
 │  ├─ model.py                # Training, loading, and scoring the ML model
 │  ├─ features.py             # Feature engineering helpers
 │  ├─ schemas.py              # Pydantic schemas (SpendingProfile, ScoreResponse, CoachResponse, etc.)
-│  ├─ rag.py                  # Local KB + TF-IDF index + retrieval + coach response
-│  └─ agent.py                # Room for future agent-style logic (not used by the app)
+│  └─ rag.py                  # Local KB + TF-IDF index + retrieval + coach response
 │
 ├─ data/
 │  ├─ model_artifacts/
