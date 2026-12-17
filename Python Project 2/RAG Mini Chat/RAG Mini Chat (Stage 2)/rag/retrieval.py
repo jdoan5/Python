@@ -60,7 +60,7 @@ def search(query: str, k: int = 4) -> List[Dict]:
         df["chunk_id"] = range(len(df))
 
     # crude relevance: text contains the query (case-insensitive)
-    mask = df["text"].str.contains(query, case=False, na=False)
+    mask = df["text"].str.contains(query, case=False, na=False, regex=False)
     results = df[mask].copy()
 
     # optional: sort shorter chunks first

@@ -26,7 +26,7 @@ def load_index() -> pd.DataFrame:
 
 def search(query: str, k: int = 4) -> List[Dict]:
     df = load_index()
-    mask = df["text"].str.contains(query, case=False, na=False)
+    mask = df["text"].str.contains(query, case=False, na=False, regex=False)
     results = df[mask].copy()
     results["len"] = results["text"].str.len()
     results = results.sort_values("len").head(k)

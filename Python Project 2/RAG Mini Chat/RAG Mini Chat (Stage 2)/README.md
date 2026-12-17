@@ -12,7 +12,7 @@ The version in `rag/` is local: it calls no language model, needs no API key and
 
 ## How the search works
 
-The chat looks for passages that contain the text you type (upper and lower case make no difference) and replies with the shortest one, which can be just a title line. So type a word or a short phrase from the documents, such as `password` or `shipping`. A whole question only works if it is written exactly as in the documents. Leave out characters such as `$` or `(`: the search reads them as a pattern, so it can miss a match or stop with an error.
+The chat looks for passages that contain the text you type (upper and lower case make no difference) and replies with the shortest one, which can be just a title line. So type a word or a short phrase from the documents, such as `password` or `shipping`, without a question mark at the end. A whole question only works if it is written exactly as in the documents.
 
 `build_index2.py` also saves a TF-IDF index, but the chat in this stage does not use it. Stage 3 searches with TF-IDF again.
 
@@ -110,7 +110,7 @@ It uses the same search, but puts up to four matching passages into a prompt tha
 
 If a passage matches, your text and the passages are sent to OpenAI, which charges your account for it. Without a key (in `rag/.env` or in your shell), the chat shows the prompt instead.
 
-The model is `gpt-4.1-mini`. OpenAI shuts it down on January 14, 2027; after that, this version must be adapted to a newer model.
+The model is `gpt-6-luna`. To use another one, add a line with `OPENAI_MODEL=` and its name to `rag/.env`.
 
 To go back to the local version, run this before you add or commit the two files in Git (in a ZIP download, unpack them again instead):
 

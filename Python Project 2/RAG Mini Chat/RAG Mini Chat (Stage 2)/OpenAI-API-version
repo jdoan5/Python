@@ -19,7 +19,7 @@ DOTENV_PATH = HERE / ".env"
 load_dotenv(DOTENV_PATH)
 
 raw_key = os.getenv("OPENAI_API_KEY")
-model = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+model = os.getenv("OPENAI_MODEL", "gpt-6-luna")
 
 print(f"DEBUG (llm_client): .env path used: {DOTENV_PATH}")
 print(f"DEBUG (llm_client): raw OPENAI_API_KEY present? {bool(raw_key)}")
@@ -56,8 +56,8 @@ def ask_llm(prompt: str) -> str:
             model=model,
             input=prompt,
         )
-        # Responses API: first output → first content block → text
-        return response.output[0].content[0].text
+        # Responses API: output_text is the whole answer, also when the model reasons first
+        return response.output_text or "[LLM error] The reply contains no text."
     except Exception as e:
         # In case of quota issues or any other error, show something useful
         return f"[LLM error] {e}"

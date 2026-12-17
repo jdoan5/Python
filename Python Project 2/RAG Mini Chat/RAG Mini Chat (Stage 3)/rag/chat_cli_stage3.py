@@ -41,7 +41,7 @@ def main():
         question = input("You: ").strip()
         if not question:
             continue
-        if question.lower() in {"exit", "quit", "q", ":q"}:
+        if question.lower() in {"exit", "quit", "q", ":q", ":quit"}:
             print("Goodbye!")
             break
         if question == ":config":
