@@ -65,7 +65,7 @@ def format_answer(query: str, results: List[dict]) -> str:
 
 
 def main():
-    print("=== rag Mini Bot (Stage 1: Retriever only) ===")
+    print("=== RAG Mini Bot (Stage 1: Retriever only) ===")
     print("Type your question, or 'exit' to quit.\n")
 
     while True:
