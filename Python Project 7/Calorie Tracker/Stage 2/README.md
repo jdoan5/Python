@@ -1,8 +1,8 @@
 # Calorie Tracker — Stage 2 (Users & Auth)
 
 Stage 1's tracker, now multi-user: sign up, sign in, and see **only your
-own** meals and history. This is the auth concept set every Django interview
-touches: gates, scoping, and the built-in auth system.
+own** meals and history. It covers Django's core auth concepts: gates,
+scoping, and the built-in auth system.
 
 ## Run it
 

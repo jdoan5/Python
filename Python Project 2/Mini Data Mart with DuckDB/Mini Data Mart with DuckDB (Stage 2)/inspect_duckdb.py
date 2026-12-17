@@ -11,9 +11,13 @@ pd.set_option("display.width", 0)
 
 con = duckdb.connect(DB_PATH.as_posix())
 
+def scalar(sql: str, params=None):
+    # fetchall() also closes the result. DuckDB 2 does not run a con.sql() query while a con.execute() result is still open.
+    return con.execute(sql, params or []).fetchall()[0][0]
+
 def table_exists(name: str) -> bool:
     q = "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = ?;"
-    return con.execute(q, [name]).fetchone()[0] > 0
+    return scalar(q, [name]) > 0
 
 print(f"=== DuckDB file: {DB_PATH} ===")
 print("\n== TABLES ==")
@@ -27,7 +31,7 @@ for name in tables:
         continue
 
     print(f"\n=== {name} ===")
-    print("Row count:", con.execute(f"SELECT COUNT(*) FROM {name};").fetchone()[0])
+    print("Row count:", scalar(f"SELECT COUNT(*) FROM {name};"))
 
     print("\nSchema:")
     print(con.sql(f"PRAGMA table_info('{name}');").df())
@@ -40,7 +44,7 @@ if FACT_CSV.exists():
     try:
         csv_rows = pd.read_csv(FACT_CSV).shape[0]
         if table_exists("fact_sales"):
-            db_rows = con.execute("SELECT COUNT(*) FROM fact_sales;").fetchone()[0]
+            db_rows = scalar("SELECT COUNT(*) FROM fact_sales;")
             print(f"\n== FACT_SALES CSV vs DB ==")
             print(f"CSV rows: {csv_rows}")
             print(f"DB rows : {db_rows}")
@@ -53,26 +57,26 @@ if FACT_CSV.exists():
 if all(table_exists(t) for t in ["fact_sales", "dim_customer", "dim_product", "dim_date"]):
     print("\n== INTEGRITY CHECKS (fact -> dims) ==")
 
-    bad_customer = con.execute("""
+    bad_customer = scalar("""
         SELECT COUNT(*)
         FROM fact_sales f
         LEFT JOIN dim_customer c ON c.customer_id = f.customer_id
         WHERE c.customer_id IS NULL;
-    """).fetchone()[0]
+    """)
 
-    bad_product = con.execute("""
+    bad_product = scalar("""
         SELECT COUNT(*)
         FROM fact_sales f
         LEFT JOIN dim_product p ON p.product_id = f.product_id
         WHERE p.product_id IS NULL;
-    """).fetchone()[0]
+    """)
 
-    bad_date = con.execute("""
+    bad_date = scalar("""
         SELECT COUNT(*)
         FROM fact_sales f
         LEFT JOIN dim_date d ON d.date = f.order_date
         WHERE d.date IS NULL;
-    """).fetchone()[0]
+    """)
 
     print("Missing dim_customer matches:", bad_customer)
     print("Missing dim_product matches :", bad_product)

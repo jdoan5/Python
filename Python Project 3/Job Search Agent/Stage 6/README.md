@@ -25,7 +25,7 @@ tailor page works on first boot.
 1. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub.
 2. **Create app** → *Deploy a public app from GitHub*.
 3. Fill in:
-   - **Repository**: `jdoan5/Python`
+   - **Repository**: your fork of `jdoan5/Python`
    - **Branch**: `main`
    - **Main file path**: `Python Project 3/Job Search Agent/Stage 6/streamlit_app.py`
 4. **Advanced settings** before deploying:
@@ -38,7 +38,7 @@ tailor page works on first boot.
      ```
 
 5. **Deploy**. First build takes a few minutes; the app gets a stable
-   `https://<name>.streamlit.app` URL you can put on the portfolio card.
+   `https://<name>.streamlit.app` URL.
 
 ## Costs and controls — the honest picture
 
@@ -59,5 +59,4 @@ tailor page works on first boot.
   public apps but only one private-repo app) — fine here: the inventory it
   ships is the public sample, secrets stay in the dashboard, never in git.
 - One small shared instance (1 GB): fine for a demo, not a fleet.
-- The wake-from-sleep pause is visible to the first visitor. A demo GIF on
-  the portfolio card covers the impatient case.
+- The wake-from-sleep pause is visible to the first visitor.

@@ -41,8 +41,11 @@ Mini Data Mart with DuckDB (Stage 2)/
 ├─ mini_data_mart.py              # Build script: reads CSV → creates star schema in DuckDB
 ├─ explore_mini_data_mart.py      # Example analytics queries (reads DuckDB)
 ├─ inspect_duckdb.py              # (Optional) quick schema/table inspection helper
+├─ export_to_csv.py               # (Optional) export to data/CSV-export/
+├─ export_to_json.py              # (Optional) export to data/JSON-export/
 ├─ fact_sales.csv                 # Your input data (edit this for new rows)
 ├─ fact_sales.template.csv        # Template showing expected CSV columns
+├─ requirements.txt               # Python packages for this stage
 ├─ mini_data_mart.duckdb          # GENERATED (database file)
 └─ data/
    ├─ CSV-export/                 # GENERATED (optional exporters)
@@ -55,9 +58,11 @@ Mini Data Mart with DuckDB (Stage 2)/
 
 - Python 3.11+ recommended  
 - DuckDB Python package  
-- (Optional) Pandas, only if you keep exporters/scripts that use it
+- Pandas, for `inspect_duckdb.py` and `export_to_csv.py`
 
 ### Install (virtualenv recommended)
+
+From the Stage 2 project folder:
 
 ```bash
 python3 -m venv .venv
@@ -66,14 +71,10 @@ source .venv/bin/activate
 python -m ensurepip --upgrade
 python -m pip install --upgrade pip
 
-pip install duckdb
+pip install -r requirements.txt
 ```
 
-If you maintain a `requirements.txt`, it can be as small as:
-
-```txt
-duckdb
-```
+To build and query only, `pip install duckdb` is enough.
 
 ---
 
@@ -81,27 +82,30 @@ duckdb
 
 ### Preferred: names-based CSV (recommended)
 
-Copy the template and start editing:
+To use your own data, copy the template and edit the copy. This replaces the sample data in `fact_sales.csv`, so skip this step if you only want to try the project:
 
 ```bash
 cp fact_sales.template.csv fact_sales.csv
 ```
 
-**Expected columns:**
+**Expected columns** (keep all eight names in the header row):
 
-- `order_date` (YYYY-MM-DD)
+- `sale_id` (integer; leave it empty in every row to number the rows automatically)
 - `customer_name`
-- `region` (optional; defaults to `Unknown`)
+- `region` (may be empty; `Unknown` is used)
 - `product_name`
-- `category` (optional; defaults to `Unknown`)
+- `category` (may be empty; `Unknown` is used)
+- `order_date` (YYYY-MM-DD)
 - `quantity` (integer)
 - `unit_price` (number)
+
+The template has three example rows. In the last one, `region` and `category` are empty.
 
 Example:
 
 ```csv
-order_date,customer_name,region,product_name,category,quantity,unit_price
-2025-01-01,Alice,North,Laptop,Electronics,1,1200.00
+sale_id,customer_name,region,product_name,category,order_date,quantity,unit_price
+1,Alice,North,Laptop,Electronics,2025-01-01,1,1200.00
 ```
 
 **How it loads:**
@@ -111,7 +115,7 @@ order_date,customer_name,region,product_name,category,quantity,unit_price
   - `dim_product` from distinct `(product_name, category)`
   - `dim_date` from distinct `order_date`
 - It loads `fact_sales` by joining the staging rows to those dimensions
-- `sale_id` is generated automatically (row number)
+- `sale_id` is taken from the CSV; if it is empty, the row gets its row number
 
 ---
 
@@ -189,14 +193,14 @@ python3 mini_data_mart.py
 python3 explore_mini_data_mart.py
 ```
 
-### Binder error mentioning missing columns (e.g., `customer_id`)
+### Binder error mentioning missing columns (e.g., `sale_id`)
 Your CSV columns do not match the expected Stage 2 names-based format.
 
 Fix:
-- Ensure `fact_sales.csv` includes `customer_name`, `product_name`, `order_date`, `quantity`, `unit_price`
+- Ensure the header row of `fact_sales.csv` has all eight columns: `sale_id`, `customer_name`, `region`, `product_name`, `category`, `order_date`, `quantity`, `unit_price`
 - Start from `fact_sales.template.csv`
 
-### `No module named pip` or `No module named duckdb`
+### `No module named pip`, `No module named duckdb` or `No module named pandas`
 Your virtualenv is missing pip and/or packages.
 
 Fix (inside the venv):
@@ -204,5 +208,5 @@ Fix (inside the venv):
 ```bash
 python -m ensurepip --upgrade
 python -m pip install --upgrade pip
-pip install duckdb
+pip install -r requirements.txt
 ```

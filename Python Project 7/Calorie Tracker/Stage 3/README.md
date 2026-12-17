@@ -1,8 +1,7 @@
 # Calorie Tracker — Stage 3 (REST API, Charts, CSV)
 
-Stage 2's app, now with a programmatic surface: a Django REST Framework API
-(the single most job-posting-frequent Django skill), a Chart.js daily-trend
-chart driven by the API, and CSV export.
+Stage 2's app, now with a programmatic surface: a Django REST Framework API,
+a Chart.js daily-trend chart driven by the API, and CSV export.
 
 ## Run it
 

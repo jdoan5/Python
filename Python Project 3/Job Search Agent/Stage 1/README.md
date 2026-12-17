@@ -106,13 +106,12 @@ anti-fabrication rule), evidence-pack dedup, draft saving/sanitization, and
 fetcher URL-scheme rejection. No API key needed — LLM stages are exercised
 via their validators and contracts.
 
-## Design decisions (interview talking points)
+## Design decisions
 
 - **Why BM25 from scratch instead of a vector DB?** The corpus is ~20
   entries. Embeddings add a network dependency and cost for zero retrieval
-  gain at this scale. The `search()` interface is swappable — the README
-  upgrade path is Voyage embeddings behind the same signature. Knowing *when
-  not to* use a vector DB is the senior answer.
+  gain at this scale. The `search()` interface is swappable: the upgrade
+  path is Voyage embeddings behind the same signature.
 - **Why is grounding a validator, not a prompt rule?** Prompts reduce the
   rate of fabrication; they can't eliminate it. The validator makes the
   failure loud (typed exception, exit code 2) instead of silent.

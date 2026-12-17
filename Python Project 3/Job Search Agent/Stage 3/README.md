@@ -64,6 +64,5 @@ normalization/ranking.
   volume. Fly.io / Render / Railway, or Streamlit Community Cloud for the
   zero-infra version. *Not Vercel* — Streamlit needs a long-running server
   and the pipeline's 30-60s LLM calls exceed serverless limits.
-- **Stage 5 — Terraform**: provision the same deployment as code (e.g. AWS
-  App Runner + Secrets Manager). Terraform is infrastructure-as-code, not a
-  host — it's the DevOps chapter of the story.
+- **Stage 5 — Terraform**: provisions the same container on AWS as code
+  (ECR, ECS Fargate behind a load balancer, Secrets Manager).

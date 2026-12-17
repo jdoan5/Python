@@ -7,7 +7,7 @@ Stage 2 builds on the Stage 1 API by:
 -   Introducing a **coach endpoint** `/coach_profile` that adds narrative guidance for the risk level to the model output (no KB/RAG yet).
 -   Keeping the **Dockerfile** from Stage 1, so the whole app can be run as a self‑contained container.
 
-> This is a good “full‑stack but small” demo: Python + FastAPI backend, minimal HTML/JS front‑end, and a persisted ML model artifact.
+> A small full‑stack demo: Python + FastAPI backend, minimal HTML/JS front‑end, and a persisted ML model artifact.
 
 ---
 
@@ -200,7 +200,7 @@ The HTML/JS front‑end:
 -   Shows a short helper text: `Calls /score_profile or /coach_profile under the hood.`
 -   Displays error messages inline if any API call fails (e.g. network / validation errors).
 
-This makes Stage 2 suitable as a **live demo page** on a portfolio site: a visitor can open the page, change the inputs, and see the model + coach responses instantly.
+You can try the whole flow in the browser: open the page, change the inputs, click **Score my month** or **Ask AI coach**, and see the response.
 
 ---
 

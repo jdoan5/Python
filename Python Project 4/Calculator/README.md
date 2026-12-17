@@ -73,8 +73,6 @@ A separate app that you use with its on-screen buttons:
 - `tk_test.py` — optional Tkinter smoke test (opens a small window)  
 - `README.md` — this file
 
-> Tip: `venv/` (or `.venv/`) should usually be excluded from Git via `.gitignore`.
-
 ---
 
 ## Troubleshooting
@@ -88,8 +86,8 @@ Some macOS themes may ignore Tk button background colors; text and layout remain
 
 ---
 
-## Portfolio demo pages (optional)
+## Demo videos
 
-If you’re viewing this project through your portfolio site, you can link to your demo pages:
-- `demo1.html` — Simple Calculator walkthrough video
-- `demo2.html` — Scientific Calculator walkthrough video
+Short walkthroughs of both apps:
+- [Simple Calculator](https://johnvdoan.com/demo1.html)
+- [Scientific Calculator](https://johnvdoan.com/demo2.html)

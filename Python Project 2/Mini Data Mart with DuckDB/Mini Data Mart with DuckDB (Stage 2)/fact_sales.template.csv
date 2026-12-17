@@ -1,0 +1,4 @@
+sale_id,customer_name,region,product_name,category,order_date,quantity,unit_price
+1,Alice Regan,North,Laptop,Electronics,2025-01-01,1,1200.00
+2,Bobby Jamie,South,Desk Chair,Furniture,2025-01-02,2,300.00
+3,Jack Frank,,Mouse,,2025-05-30,10,5.00

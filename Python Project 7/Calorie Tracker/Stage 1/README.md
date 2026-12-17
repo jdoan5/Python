@@ -8,7 +8,9 @@ template**, plus forms, migrations, the admin, and tests.
 
 ```bash
 cd "Stage 1"
-source .venv/bin/activate               # venv already created (Python 3.14)
+python3 -m venv .venv                   # needs Python 3.12 or newer
+source .venv/bin/activate               # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 python manage.py migrate                # create db.sqlite3 + tables
 python manage.py seed_meals             # optional: a week of demo data
 python manage.py runserver              # http://127.0.0.1:8000

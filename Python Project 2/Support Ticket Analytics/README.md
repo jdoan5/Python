@@ -32,7 +32,7 @@ flowchart LR
   N1 -.-> C
 ```
 
-If Mermaid fails to render in your viewer, it is usually due to older Mermaid versions. Try GitHub rendering, or keep labels simple.
+If the diagram does not render in your viewer, open this README on GitHub, which supports Mermaid.
 
 ---
 
@@ -128,35 +128,12 @@ Typical operational KPIs you can build from a ticket mart:
 
 ---
 
-## Recommended screenshots for your portfolio (4)
-
-Capture these four screenshots and add them to your portfolio page:
-
-1. **Synthetic raw data preview**
-   - Show the first ~20 rows of `data/raw/support_tickets.csv` in a spreadsheet/editor.
-   - Filename suggestion: `01_raw_tickets_preview.png`
-
-2. **DuckDB mart tables**
-   - Show `tickets.duckdb` opened in a DB viewer (or output from `inspect_duckdb.py`) listing tables and a sample.
-   - Filename suggestion: `02_duckdb_tables_and_sample.png`
-
-3. **KPI query output**
-   - Show a query result (e.g., daily ticket volume, backlog, SLA proxy) either in console or DuckDB UI.
-   - Filename suggestion: `03_kpi_query_result.png`
-
-4. **Dashboard / trend visualization**
-   - A simple chart: volume by day, backlog trend, top categories, or themes.
-   - Filename suggestion: `04_dashboard_or_trends.png`
-
----
-
 ## Troubleshooting
 
 ### Mermaid diagram does not render
 
 - Confirm your Markdown viewer supports Mermaid.
 - GitHub typically renders Mermaid diagrams in README files.
-- Keep node labels simple; avoid unescaped special characters.
 
 ### “File not found” errors
 

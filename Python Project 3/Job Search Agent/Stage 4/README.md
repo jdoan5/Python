@@ -80,11 +80,10 @@ container host for this project. **Not Vercel**: serverless timeouts kill
 
 ## Stage 5 preview — Terraform on AWS
 
-You already have an AWS account (us-east-1). Stage 5 will provision this
-same container with Terraform: **ECR** (image registry) + **App Runner**
-(managed container service — the AWS analog of what Fly does here) +
-**Secrets Manager** (API key + password) + IAM roles. Two safety notes
-before then:
+[Stage 5](../Stage%205/README.md) provisions this same container with
+Terraform: **ECR** (image registry) + **ECS Fargate** behind a load balancer
+(the AWS analog of what Fly does here) + **Secrets Manager** (API key +
+password) + an IAM role. Two safety notes before you create anything on AWS:
 
 1. **Create an IAM user for daily use** — don't work as the root account.
 2. **Set a billing alarm** (Billing → Budgets → zero-spend budget) before

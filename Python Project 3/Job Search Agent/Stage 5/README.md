@@ -21,12 +21,12 @@ caught two disqualifiers before anything was deployed:
 1. **App Runner doesn't support WebSockets** — and Streamlit's UI runs
    entirely over one. The service would deploy green (the HTTP health check
    passes) and then hang forever at "Please wait…" in the browser.
-2. **App Runner closed to new customers on April 30, 2026** — this account
-   couldn't have created the service at all.
+2. **App Runner closed to new customers on April 30, 2026** — a new AWS
+   account can't create the service at all.
 
 ECS Fargate behind an ALB is the classic answer: full WebSocket support
 (`idle_timeout = 3600` so a multi-minute pipeline run doesn't drop the
-socket), and the more valuable resume pattern anyway.
+socket).
 
 ## Costs — read this first
 
@@ -38,8 +38,7 @@ This stack does **not** scale to zero:
 | Fargate 1 vCPU / 2 GB | ~$36/mo |
 | **Total left running** | **~$50/mo** |
 
-Your $100 signup credits cover ~2 months of always-on — but the working
-habit is: **demo, then destroy.**
+So the working habit is: **demo, then destroy.**
 
 ```bash
 terraform destroy                      # full teardown
@@ -50,7 +49,9 @@ aws ecs update-service --cluster job-search-agent --service job-search-agent --d
 aws ecs update-service --cluster job-search-agent --service job-search-agent --desired-count 1
 ```
 
-The zero-spend budget you set will email you when credits are exhausted.
+Before you deploy, create a zero-spend budget (Billing → Budgets) and confirm
+the verification email. AWS then emails you, with some hours' delay, when the
+account starts to cost money.
 
 ## Security model — honest version
 
@@ -65,9 +66,8 @@ redirect.
 ## Known limitation — no persistent storage
 
 No volume is attached: `/data` (tracker DB + approved drafts) resets on
-every deploy or task replacement. Deliberate scope cut and a good interview
-talking point (compute/state separation). Stateful options: Fly.io with a
-volume (Stage 4), or EFS/RDS here (future work).
+every deploy or task replacement. This is a deliberate scope cut. Stateful
+options: Fly.io with a volume (Stage 4), or EFS/RDS here (future work).
 
 ## Deploy sequence — first time AND after every destroy
 
@@ -80,8 +80,9 @@ create a service that can never start.
 ```bash
 cd "Stage 5"
 
-# 0. Sanity: you should be jdoan-admin in us-east-1
+# 0. Check the AWS account and user, and the CLI region (must be us-east-1)
 aws sts get-caller-identity
+aws configure list
 
 # 1. Init providers
 terraform init

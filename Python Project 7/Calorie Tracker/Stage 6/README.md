@@ -38,7 +38,7 @@ string** from the Storage tab's Connect panel for step 2.
 *(Alternative: a separate [neon.tech](https://neon.tech) account works
 identically — same database company — you just manage it outside Vercel.)*
 
-**2. Migrate the schema** — run migrations from your Mac against Neon
+**2. Migrate the schema** — run migrations from your computer against Neon
 (serverless has no entrypoint; migrating from the outside is the simple,
 explicit pattern):
 
@@ -78,7 +78,7 @@ Your app is live at `https://<project>.vercel.app` — sign in with the
 superuser from step 2, or sign up fresh. The Stage 5 Bruno collection runs
 against it too: change `baseUrl` in a new Bruno environment.
 
-## Honest limitations (also good interview answers)
+## Honest limitations
 
 - **Cold starts** — an idle function takes ~1-3s on the first request, then
   it's warm. Fine for a portfolio demo; a paid always-warm instance or a

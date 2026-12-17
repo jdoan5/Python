@@ -126,14 +126,15 @@ Mini Data Mart with DuckDB (Stage 2)/
 ## Requirements
 
 - **Python 3.11+** recommended
-- Python package:
+- Python packages:
   - `duckdb`
-- Optional (only if your exporter scripts use it):
   - `pandas`
 
 ---
 
 ## Setup
+
+Run all commands in the folder of the stage you want to try.
 
 ### 1) Create and activate a virtual environment
 
@@ -144,16 +145,8 @@ source .venv/bin/activate
 
 ### 2) Install dependencies
 
-If you have `requirements.txt`:
-
 ```bash
 pip install -r requirements.txt
-```
-
-Or minimum install:
-
-```bash
-pip install duckdb
 ```
 
 ---
@@ -206,27 +199,30 @@ python3 export_to_json.py
 
 ## CSV input format (Stage 2)
 
-Start from the template:
+To use your own data, copy the template and edit the copy. This replaces the sample data in `fact_sales.csv`, so skip this step if you only want to try the project:
 
 ```bash
 cp fact_sales.template.csv fact_sales.csv
 ```
 
-Expected columns:
+Expected columns (keep all eight names in the header row):
 
-- `order_date` (YYYY-MM-DD)
+- `sale_id` (integer; leave it empty in every row to number the rows automatically)
 - `customer_name`
-- `region` (optional; defaults to `Unknown`)
+- `region` (may be empty; `Unknown` is used)
 - `product_name`
-- `category` (optional; defaults to `Unknown`)
+- `category` (may be empty; `Unknown` is used)
+- `order_date` (YYYY-MM-DD)
 - `quantity` (integer)
 - `unit_price` (number)
+
+The template has three example rows. In the last one, `region` and `category` are empty.
 
 Example:
 
 ```csv
-order_date,customer_name,region,product_name,category,quantity,unit_price
-2025-01-01,Alice,North,Laptop,Electronics,1,1200.00
+sale_id,customer_name,region,product_name,category,order_date,quantity,unit_price
+1,Alice,North,Laptop,Electronics,2025-01-01,1,1200.00
 ```
 
 After you edit `fact_sales.csv`, rebuild:
@@ -259,7 +255,7 @@ Activate your venv and install dependencies:
 
 ```bash
 source .venv/bin/activate
-pip install duckdb
+pip install -r requirements.txt
 ```
 
 ### `Table ... does not exist`

@@ -32,7 +32,7 @@ def export_json(cfg: MartConfig, tables: Iterable[str] = _TABLES) -> None:
         for t in tables:
             out = (cfg.OUTPUT_JSON_DIR / f"{t}.json").as_posix()
             print(f"Exporting {t} -> {out}")
-            con.execute(f"COPY (SELECT * FROM {t}) TO '{_q(out)}' (FORMAT JSON);")
+            con.execute(f"COPY (SELECT * FROM {t}) TO '{_q(out)}' (FORMAT JSON, ARRAY true);")
     finally:
         con.close()
 
