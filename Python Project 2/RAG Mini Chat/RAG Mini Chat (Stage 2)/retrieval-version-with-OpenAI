@@ -1,6 +1,6 @@
 # rag/retrieval.py
 # Use to call OpenAI's API to retrieve relevant documents
-'
+
 from __future__ import annotations
 
 from pathlib import Path
