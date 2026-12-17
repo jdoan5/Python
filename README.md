@@ -38,9 +38,9 @@ Projects that take CSV-style data, clean it, and prepare it for dashboards or an
 
 - **Customer Churn (Cars)**  
   `Python Project 4/Customer Churn (Cars)/`  
-  Synthetic churn dataset for car owners. Uses TF-IDF features plus numeric/categorical variables and
-  a Logistic Regression baseline. Includes CLI scripts `train.py` and `predict.py` for training and
-  scoring CSV files.
+  Synthetic churn dataset for car owners. Uses TF-IDF text features and a Logistic Regression
+  baseline with a cost-aware decision threshold. Includes CLI scripts `train.py` and `predict.py` for
+  training and scoring CSV files.
 
 ### 3. Services & APIs (FastAPI)
 

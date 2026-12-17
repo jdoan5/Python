@@ -138,7 +138,7 @@ class ScientificCalculator(tk.Tk):
             except ValueError:
                 # If it is not a simple number, just append "/100"
                 self.expression.set(expr + "/100")
-                return
+            return
 
         # Otherwise append translated token to the expression string
         self.expression.set(self.expression.get() + self._to_expr_token(label))

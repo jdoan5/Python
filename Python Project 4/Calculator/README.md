@@ -59,6 +59,7 @@ A separate app that you use with its on-screen buttons:
 - Scientific functions: sin/cos/tan and their inverses (in radians), ln, log₁₀, √, powers and factorial
 - **x²** and **x³** go after a number; the other function keys, including **1/x** and **x!**, go before it and open a bracket that you close with **)**
 - **+/−** adds or removes a minus sign at the front of the display
+- **%** divides a single number by 100 (50 becomes 0.5); after a longer calculation it only adds `/100` to the end
 - Constants **π** and **e**, **Rand** (random number from 0 to 1) and **Ans** (the last result)
 - Utility keys: **C** (clear everything, including the last result), **CE** (clear the display), **⌫** (backspace)
 - **=** evaluates the display with Python’s built-ins removed and a fixed table of math functions

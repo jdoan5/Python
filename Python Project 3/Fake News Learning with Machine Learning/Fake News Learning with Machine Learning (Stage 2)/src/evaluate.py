@@ -118,7 +118,7 @@ def make_pipelines(ngram_max: int, min_df: int, max_features: int) -> Dict[str, 
         "tfidf_logreg": Pipeline(
             steps=[
                 ("tfidf", vec),
-                ("clf", LogisticRegression(max_iter=2000, n_jobs=None)),
+                ("clf", LogisticRegression(max_iter=2000)),
             ]
         ),
         "tfidf_linear_svm": Pipeline(

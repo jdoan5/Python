@@ -101,24 +101,24 @@ python train.py
 3. **Build and train the model**
 
    - Text column → **TF-IDF** vectorization.
-   - Logistic Regression classifier (optionally tuned with a parameter grid).
+   - Logistic Regression classifier.
 
 4. **Pick a decision threshold**
 
-   - Uses validation probabilities to pick a threshold (may be cost-aware, e.g. missing churners is more expensive than false alarms).
+   - Uses validation probabilities to pick the threshold with the lowest total cost (a missed churner costs 5, a false alarm costs 1).
 
 5. **Save artifacts** into `models/`:
 
    - `tfidf_logreg_churn.joblib` – complete scikit-learn pipeline (preprocessing + model).
    - `threshold.json` – contains:
      - `threshold` – chosen probability cutoff
-     - other metadata (e.g. feature column names, costs, hyperparameters).
+     - `cost_fp` and `cost_fn` – the error costs used to choose it
 
 ---
 
 ## 2. Scoring New Customers
 
-Use `predict.py` to generate churn predictions for any CSV that has the required feature columns.
+Use `predict.py` to generate churn predictions for any CSV that has a `text` column with no empty cells.
 
 ### Example input
 
@@ -138,7 +138,7 @@ What `predict.py` does:
 
 1. Loads `models/tfidf_logreg_churn.joblib` and `models/threshold.json`.
 2. Reads the input CSV (`--input`).
-3. Applies the **same preprocessing** as during training (TF-IDF + any additional features).
+3. Applies the **same preprocessing** as during training (TF-IDF on the `text` column).
 4. Computes:
    - `churn_proba` – probability of churn (0–1).
    - `churn_pred` – final 0/1 prediction using the stored threshold.
@@ -151,7 +151,7 @@ What `predict.py` does:
 Ways you can extend this project:
 
 - Change the synthetic data generator to match your own business logic.
-- Replace the synthetic CSV with a **real dataset** that has a `text` column and similar features.
+- In `train.py`, load a **real dataset** instead of calling `generate_synthetic_churn_data()`, and remove the `to_csv` line below it so that your data is not saved over the synthetic file. The model needs only a `text` column (no empty cells) and a 0/1 `churn` column.
 - Adjust the **costs** and thresholding logic in `train.py` to match your cost of false positives vs false negatives.
 - Swap Logistic Regression for other models (RandomForest, Gradient Boosting, etc.) while keeping the same pipeline interface.
 
