@@ -1,155 +1,116 @@
+"""Ask questions about the saved runs: direct answers from the metrics files plus the best matching run files (no LLM)."""
+
 from __future__ import annotations
 
 import json
-from datetime import datetime
-from pathlib import Path
+import re
 
 import joblib
-import pandas as pd
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, classification_report
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
 
 from src.config import CFG
-from src.data_fetch import fetch_from_yahoo, save_raw
-from src.features import add_features, feature_columns
+
+TOP_K = 3
 
 
-def time_split(df: pd.DataFrame):
-    """Time-based split (no shuffling)."""
-    n = len(df)
-    n_train = int(n * CFG.train_ratio)
-    n_val = int(n * CFG.val_ratio)
-
-    train = df.iloc[:n_train].copy()
-    val = df.iloc[n_train : n_train + n_val].copy()
-    test = df.iloc[n_train + n_val :].copy()
-    return train, val, test
-
-
-def baseline_predict_up_majority(y_train: pd.Series, y_eval: pd.Series):
-    """Baseline: always predict the majority class from the training set."""
-    majority = int(y_train.mean() >= 0.5)
-    return [majority] * len(y_eval)
+def load_runs() -> list[dict]:
+    """metrics.json of every run, oldest first, with its test_metrics.json under "test" (empty if not evaluated)."""
+    runs = []
+    for path in CFG.runs_dir.glob("run_*/metrics.json"):
+        test_path = path.with_name("test_metrics.json")
+        run = json.loads(path.read_text(encoding="utf-8"))
+        run["name"] = path.parent.name
+        run["test"] = json.loads(test_path.read_text(encoding="utf-8")) if test_path.exists() else {}
+        runs.append(run)
+    return sorted(runs, key=lambda run: run["timestamp"])
 
 
-def save_processed(df: pd.DataFrame, symbol: str, stamp: str) -> str:
-    """Save features+target dataset for reproducibility."""
-    CFG.data_processed.mkdir(parents=True, exist_ok=True)
-    out = CFG.data_processed / f"{symbol}_processed_{stamp}.csv"
-    df.to_csv(out, index=False)
-    return str(out)
+def is_about(run: dict, question: str) -> bool:
+    """True if the question names the ticker of this run, alone or inside a run name."""
+    return bool(re.search(rf"(?<![A-Za-z0-9]){re.escape(run['symbol'])}(?![A-Za-z0-9])", question))
+
+
+def direct_answer(question: str, runs: list[dict]) -> str | None:
+    """Answer the common questions from the saved numbers."""
+    named = [run for run in runs if run["timestamp"] in question]  # a run name in the question: only that run
+    runs = named or [run for run in runs if is_about(run, question)] or runs  # "SPY": only SPY runs
+    q = question.lower()
+    if "best" in q:
+        runs = sorted(runs, key=lambda run: run["model_val_accuracy"])
+    chosen = runs[-1]  # the latest run, or the best one if the question asks for it
+
+    if "confusion" in q:
+        evaluated = [run for run in runs if run["test"]]
+        if not evaluated:
+            return f"{chosen['name']} has not been evaluated yet, so it has no confusion matrix."
+        note = "" if chosen["test"] else f"{chosen['name']} has not been evaluated yet. "
+        (down_ok, down_wrong), (up_wrong, up_ok) = evaluated[-1]["test"]["confusion_matrix"]
+        return (
+            f"{note}Test confusion matrix of {evaluated[-1]['name']}:\n"
+            f"  actual down: {down_ok} predicted down, {down_wrong} predicted up\n"
+            f"  actual up:   {up_wrong} predicted down, {up_ok} predicted up"
+        )
+
+    if "feature" in q:
+        return f"{chosen['name']} was trained on {len(chosen['features'])} features: {', '.join(chosen['features'])}"
+
+    if "accura" in q or "best" in q:  # accuracy, accuracies, accurate
+        lines = ["Accuracy of the matching runs, best validation accuracy first:"]
+        for run in sorted(runs, key=lambda run: run["model_val_accuracy"], reverse=True):
+            test = f"{run['test']['test_accuracy']:.3f}" if run["test"] else "not evaluated yet"
+            lines.append(
+                f"  {run['name']}: validation {run['model_val_accuracy']:.3f} "
+                f"(baseline {run['baseline_val_accuracy']:.3f}), test {test}"
+            )
+        return "\n".join(lines)
+
+    return None
+
+
+def search(question: str, idx: dict) -> list[str]:
+    """Run files that match the question best."""
+    words = re.findall(r"[a-z0-9]+", question.lower())
+    pairs = ["_".join(pair) for pair in zip(words, words[1:])]  # "confusion matrix" also finds confusion_matrix
+    query = idx["vectorizer"].transform([" ".join([question, *pairs])])
+
+    # TF-IDF vectors have length 1, so this product is the cosine similarity
+    scores = (idx["matrix"] @ query.T).toarray().ravel()
+    best = [i for i in scores.argsort()[::-1][:TOP_K] if scores[i] > 0]
+    return [f"  {scores[i]:.3f}  {idx['paths'][i]}" for i in best]
 
 
 def main():
-    # One stamp for the entire run (raw, processed, runs/)
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    symbol = CFG.symbol
+    index_path = CFG.runs_dir / "rag_index.joblib"
+    runs = load_runs()
+    if not runs:
+        raise SystemExit("No runs found. Train one first: python -m src.train")
+    if not index_path.exists():
+        raise SystemExit("No index found. Build it first: python -m src.rag_index")
+    idx = joblib.load(index_path)
+    run_files = {CFG.rel(p) for p in CFG.runs_dir.rglob("*") if p.suffix.lower() in {".md", ".json"}}
+    if run_files != set(idx["paths"]):
+        print("The index is out of date. Update it: python -m src.rag_index")
 
-    # Ensure dirs exist
-    CFG.runs_dir.mkdir(parents=True, exist_ok=True)
-    CFG.data_raw.mkdir(parents=True, exist_ok=True)
-    CFG.data_processed.mkdir(parents=True, exist_ok=True)
+    tickers = ", ".join(sorted({run["symbol"] for run in runs}))
+    print(f"Ask about the {len(runs)} saved runs (tickers in capitals: {tickers}).")
+    print("Press Enter on an empty line to quit.")
+    while True:
+        try:
+            question = input("You> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if not question:
+            break
 
-    # 1) Fetch RAW (Yahoo) + save
-    raw = fetch_from_yahoo(symbol, start=CFG.start_date, end=CFG.end_date)
-    raw_path = save_raw(raw, symbol)
-
-    # 2) Build features/target
-    df = add_features(raw)
-
-    feats = feature_columns()
-
-    # Guard: drop any rows with missing feature/target
-    needed = feats + ["target_up"]
-    df = df.dropna(subset=needed).reset_index(drop=True)
-
-    if len(df) < 200:
-        raise SystemExit(
-            f"Not enough rows after feature engineering: {len(df)}. "
-            "Try an earlier start_date or a more liquid symbol."
-        )
-
-    processed_path = save_processed(df, symbol, stamp)
-
-    # 3) Split
-    train_df, val_df, test_df = time_split(df)
-
-    X_train, y_train = train_df[feats], train_df["target_up"]
-    X_val, y_val = val_df[feats], val_df["target_up"]
-    X_test, y_test = test_df[feats], test_df["target_up"]
-
-    # 4) Baseline
-    base_val_pred = baseline_predict_up_majority(y_train, y_val)
-    base_val_acc = accuracy_score(y_val, base_val_pred)
-
-    # 5) Model
-    model = Pipeline(
-        [
-            ("scaler", StandardScaler()),
-            ("clf", LogisticRegression(max_iter=2000, random_state=CFG.random_state)),
-        ]
-    )
-
-    model.fit(X_train, y_train)
-
-    val_pred = model.predict(X_val)
-    val_acc = accuracy_score(y_val, val_pred)
-
-    # (Optional quick test metric here; full test report in evaluate.py)
-    test_pred = model.predict(X_test)
-    test_acc = accuracy_score(y_test, test_pred)
-
-    # 6) Save run artifacts
-    run_dir = CFG.runs_dir / f"run_{symbol}_{stamp}"
-    run_dir.mkdir(parents=True, exist_ok=True)
-
-    joblib.dump(model, run_dir / "model.joblib")
-
-    meta = {
-        "provider": getattr(CFG, "provider", "yahoo"),
-        "symbol": symbol,
-        "start_date": CFG.start_date,
-        "end_date": CFG.end_date,
-        "timestamp": stamp,
-        "raw_path": CFG.rel(raw_path),
-        "processed_path": CFG.rel(processed_path),
-        "n_rows_raw": int(len(raw)),
-        "n_rows_after_features": int(len(df)),
-        "split": {"train": len(train_df), "val": len(val_df), "test": len(test_df)},
-        "features": feats,
-        "baseline_val_accuracy": float(base_val_acc),
-        "model_val_accuracy": float(val_acc),
-        "quick_test_accuracy": float(test_acc),
-    }
-    (run_dir / "metrics.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
-
-    report = []
-    report.append(f"# Run Report — {symbol} — {stamp}\n\n")
-    report.append("## Notes\n")
-    report.append("- Time-based split (no shuffling)\n")
-    report.append("- Local learning project; not investment advice.\n\n")
-    report.append("## Data Artifacts\n")
-    report.append(f"- Raw: `{CFG.rel(raw_path)}`\n")
-    report.append(f"- Processed: `{CFG.rel(processed_path)}`\n\n")
-    report.append("## Validation Metrics\n")
-    report.append(f"- Baseline (majority) accuracy: **{base_val_acc:.3f}**\n")
-    report.append(f"- Logistic Regression accuracy: **{val_acc:.3f}**\n")
-    report.append(f"- Quick TEST accuracy: **{test_acc:.3f}**\n\n")
-    report.append("## Classification Report (VAL)\n")
-    report.append("```text\n")
-    report.append(classification_report(y_val, val_pred))
-    report.append("\n```\n")
-
-    (run_dir / "report.md").write_text("".join(report), encoding="utf-8")
-
-    print(f"Saved raw data to:       {raw_path}")
-    print(f"Saved processed data to: {processed_path}")
-    print(f"Saved run to:            {run_dir}")
-    print(f"Baseline VAL acc: {base_val_acc:.3f}")
-    print(f"Model    VAL acc: {val_acc:.3f}")
-    print(f"Quick   TEST acc: {test_acc:.3f}")
+        answer = direct_answer(question, runs)
+        files = search(question, idx)
+        if answer:
+            print(answer)
+        if files:
+            print("Best matching run files (TF-IDF):", *files, sep="\n")
+        if not answer and not files:
+            print("No answer found. Ask about accuracy, the confusion matrix or the features.")
+        print()
 
 
 if __name__ == "__main__":

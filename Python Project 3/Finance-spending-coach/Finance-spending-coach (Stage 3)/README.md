@@ -4,8 +4,8 @@ Stage 3 turns the Finance Spending Coach into a **mini full‑stack ML + RAG dem
 
 - A FastAPI backend that scores overspending risk with a small scikit‑learn model.
 - A simple HTML/JS front‑end (`index.html`) that calls the API.
-- A **local budgeting knowledge base** (Markdown files in `/app/kb`).
-- A lightweight **RAG layer** (`rag.py`) that embeds KB docs, retrieves relevant tips, and returns a grounded explanation through `/coach_profile`.
+- A **local budgeting knowledge base** (Markdown files in `kb/`).
+- A lightweight **RAG layer** (`rag.py`) that indexes the KB docs with TF-IDF, retrieves relevant tips, and returns them with a short explanation through `/coach_profile`.
 
 The app remains fully local – no external LLM calls are required.
 
@@ -22,20 +22,20 @@ Finance-spending-coach (Stage 3)/
 │  ├─ model.py                # Training, loading, and scoring the ML model
 │  ├─ features.py             # Feature engineering helpers
 │  ├─ schemas.py              # Pydantic schemas (SpendingProfile, ScoreResponse, CoachResponse, etc.)
-│  ├─ rag.py                  # Local KB + embeddings + retrieval + coach response
-│  └─ agent.py                # (Optional) room for future agent-style logic
+│  ├─ rag.py                  # Local KB + TF-IDF index + retrieval + coach response
+│  └─ agent.py                # Room for future agent-style logic (not used by the app)
 │
 ├─ data/
 │  ├─ model_artifacts/
 │  │  └─ model.pkl            # Trained logistic regression pipeline
 │  ├─ rag_index/
-│  │  └─ kb_index.parquet     # Embedding index for the KB
+│  │  └─ kb_index.parquet     # Empty placeholder: the index is built in memory
 │  ├─ transactions_monthly.csv
-│  └─ transactions_raw.csv
+│  └─ transactions_raw.csv    # Same amounts, one row per customer, month and category (not read by the app)
 │
 ├─ kb/                        # Local budgeting knowledge base
 │  ├─ 01_budgeting_basics.md
-│  ├─ 02_category_guidelines.md
+│  ├─ 02_category_guidelines.md  # Same text as 01_budgeting_basics.md
 │  └─ 03_emergency_fund.md
 │
 ├─ scripts/
@@ -52,20 +52,20 @@ Finance-spending-coach (Stage 3)/
 
 Compared to Stage 2, Stage 3 adds:
 
-1. A **local KB** of budgeting best practices in `/app/kb`.
-2. An **embedding + retrieval layer** (`rag.py`) that:
+1. A **local KB** of budgeting best practices in `kb/` (`/app/kb` inside the container).
+2. A **TF-IDF + retrieval layer** (`rag.py`) that:
    - Loads the Markdown files.
-   - Builds sentence embeddings.
-   - Saves a small Parquet index in `data/rag_index/kb_index.parquet`.
+   - Turns them into a TF-IDF index (in memory, built at startup).
+   - Returns up to five bullet points from the best‑matching notes, or three general tips if there is no question or no match.
 3. A richer `/coach_profile` endpoint that returns:
    - Numerical risk probability and qualitative level (low / medium / high).
    - Model‑based suggestions.
-   - A multi‑paragraph, KB‑grounded explanation string.
+   - A multi‑paragraph explanation string, built from text templates.
    - A list of concrete KB tips (`kb_tips`), rendered as bullets in the UI.
 4. An updated front‑end (`index.html`) with:
    - “Score my month” button → `/score_profile` only.
    - “Ask AI coach” button → `/coach_profile` (uses both model + KB).
-   - A dedicated **AI coach** panel and **Grounded tips from KB** list.
+   - A question box, and a **Grounded tips from KB** list in the **AI coach** panel.
 
 ---
 
@@ -78,7 +78,7 @@ graph TD
   model["ML model (model.py + model.pkl)"]
   rag["RAG layer (rag.py)"]
   kb[("Local Markdown KB (kb/*.md)")]
-  idx[("Embedding index (rag_index/kb_index.parquet)")]
+  idx[("TF-IDF index (in memory, built at startup)")]
 
   ui -->|JSON over HTTP| api
   api --> model
@@ -144,7 +144,7 @@ uvicorn app.api:app --reload
 - Swagger docs: http://127.0.0.1:8000/docs
 - Front‑end UI: served from `/` → http://127.0.0.1:8000/
 
-If the KB index (`data/rag_index/kb_index.parquet`) does not exist, Stage 3 will build it at startup from the Markdown files under `/app/kb`.
+The KB search uses a TF-IDF index (in memory, built at startup) made from the Markdown files in `kb/`; no index file is needed.
 
 ### 4.4. Run everything with Docker
 
@@ -194,18 +194,21 @@ Input example:
 }
 ```
 
-Output (simplified):
+Output (probability rounded):
 
 ```json
 {
-  "overspend_probability": 0.23,
-  "risk_level": "medium",
+  "overspend_probability": 0.00007,
+  "risk_level": "low",
   "suggestions": [
-    "Your spending is a bit tight; review non-essential categories.",
-    "Try trimming 5–10% from shopping or entertainment."
-  ]
+    "You are on track; keep saving consistently each month.",
+    "Consider nudging savings towards ~15–20% of income."
+  ],
+  "model_suggestions": null
 }
 ```
+
+`model_suggestions` is an optional field that this endpoint does not fill.
 
 ### `POST /coach_profile`
 
@@ -227,20 +230,23 @@ Input:
 }
 ```
 
-Output (shape):
+Output (probability rounded, `answer` shortened):
 
 ```json
 {
-  "overspend_probability": 0.87,
-  "risk_level": "high",
-  "suggestions": [
-    "... model-based suggestions ..."
+  "overspend_probability": 0.00007,
+  "risk_level": "low",
+  "model_suggestions": [
+    "You are on track; keep saving consistently each month.",
+    "Consider nudging savings towards ~15–20% of income."
   ],
-  "answer": "For this profile ...\n\nYou asked: ...\n\nModel-based suggestions: ...\n\nGrounded tips from the KB include ...",
+  "answer": "For this profile (...), the estimated overspending probability is about 0.0% (LOW risk).\n\nOverall, this suggests low risk ...\n\nYou asked: ...\n\nModel-based suggestions ...\n\nGrounded tips from the budgeting knowledge base ...",
   "kb_tips": [
     "Restaurants and take-out",
     "Shopping and online orders",
-    "Build a $1,000–$2,000 starter emergency fund"
+    "Entertainment and subscriptions",
+    "Travel and “one-off” treats",
+    "Subscriptions you rarely use."
   ]
 }
 ```

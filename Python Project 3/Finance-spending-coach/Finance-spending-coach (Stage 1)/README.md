@@ -26,9 +26,9 @@ Finance-spending-coach (Stage 1)/
 │
 ├── data/
 │   ├── model_artifacts/
-│   │   └── model.pkl              # Trained logistic regression (created on first run)
-│   ├── transactions_monthly.csv   # Aggregated monthly profiles (training data)
-│   └── transactions_raw.csv       # Row-level synthetic transactions
+│   │   └── model.pkl              # Trained logistic regression (committed; retrained if missing)
+│   ├── transactions_monthly.csv   # One row per customer and month (training data)
+│   └── transactions_raw.csv       # Same amounts, one row per customer, month and category (not read by the app)
 │
 ├── scripts/
 │   └── generate_fake_transactions.py  # Utility to regenerate synthetic CSVs
@@ -44,8 +44,8 @@ Finance-spending-coach (Stage 1)/
 
 1. **Synthetic data**  
    - `scripts/generate_fake_transactions.py` creates:
-     - `data/transactions_raw.csv` – individual fake transactions.
-     - `data/transactions_monthly.csv` – monthly aggregates with an `overspend_flag`.
+     - `data/transactions_raw.csv` – one row per customer, month and category (not read by the app).
+     - `data/transactions_monthly.csv` – one row per customer and month, with an `overspend_flag`.
 
 2. **Model training & artifacts**  
    - `app/model.py` reads `transactions_monthly.csv`, engineers features (via `features.py`),
@@ -75,13 +75,11 @@ graph TD
   api["FastAPI app (api.py)"]
   model["ML model & scoring (model.py)"]
   monthly["transactions_monthly.csv"]
-  raw["transactions_raw.csv"]
   artifact["model.pkl (data/model_artifacts)"]
 
   ui -->|"HTTP JSON"| api
   api --> model
   model --> monthly
-  model --> raw
   model --> artifact
 
   subgraph "Core logic"
@@ -91,7 +89,6 @@ graph TD
 
   subgraph "Data & artifacts"
     monthly
-    raw
     artifact
   end
 ```
@@ -100,7 +97,7 @@ graph TD
 
 ## Running locally (Python)
 
-From the **Stage 1** root directory:
+Use Python 3.11 or newer. From the **Stage 1** root directory:
 
 1. (Optional) create and activate a virtual environment:
 
@@ -116,7 +113,7 @@ From the **Stage 1** root directory:
    pip install -r requirements.txt
    ```
 
-3. Generate synthetic data (only needed if the CSVs are missing or you want fresh data):
+3. Generate synthetic data (only needed if the CSVs are missing or you changed the script; without changes it writes the same data again):
 
    ```bash
    python scripts/generate_fake_transactions.py
@@ -135,8 +132,9 @@ From the **Stage 1** root directory:
    - Swagger / OpenAPI docs:  
      `http://127.0.0.1:8000/docs`
 
-On first startup, the service will train the logistic regression model and write
-`data/model_artifacts/model.pkl`.
+On startup, the service loads the committed model from `data/model_artifacts/model.pkl`.
+If that file is missing or cannot be loaded, it trains the logistic regression model again
+and writes a new file. To train on changed data, delete `model.pkl` first.
 
 ---
 
@@ -189,21 +187,23 @@ Scores a single monthly spending profile.
 }
 ```
 
-> Note: `savings_rate` is a rate in **[0, 1]**, not a percent.
+> Note: `savings_rate` is a rate in **[0, 0.8]**, not a percent.
 
-**Response (example):**
+**Response (example, probability rounded):**
 
 ```json
 {
-  "overspend_probability": 0.18,
-  "risk_level": "medium",
+  "overspend_probability": 0.00007,
+  "risk_level": "low",
   "suggestions": [
-    "Your spending is a bit tight; review non-essential categories.",
-    "Try trimming 5–10% from shopping or entertainment.",
-    "Aim to build at least a 10% savings buffer."
-  ]
+    "You are on track; keep saving consistently each month.",
+    "Consider nudging savings towards ~15–20% of income."
+  ],
+  "message": null
 }
 ```
+
+`message` is an optional field that Stage 1 does not fill.
 
 ---
 

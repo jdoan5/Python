@@ -1,11 +1,9 @@
-# Check the file path is true
-# if exists = false (connecting to a new, empty DB in a different folder)
+# Recommended entry point: build the data mart, then run the example queries
 
-import os, duckdb
+import runpy
+from pathlib import Path
 
-print("Working dir:", os.getcwd())
-print("DB path:", os.path.abspath("mini_data_mart.duckdb"))
-print("Exists?", os.path.exists("mini_data_mart.duckdb"))
+BASE_DIR = Path(__file__).resolve().parent
 
-con = duckdb.connect(os.path.abspath("mini_data_mart.duckdb"))
-con.execute("SHOW TABLES;").fetchdf()
+for script in ("mini_data_mart.py", "explore_mini_data_mart.py"):
+    runpy.run_path(str(BASE_DIR / script), run_name="__main__")

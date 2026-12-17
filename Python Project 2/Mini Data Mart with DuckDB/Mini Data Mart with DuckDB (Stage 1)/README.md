@@ -52,12 +52,10 @@ flowchart TD
     A --> D["explore_mini_data_mart.py<br/>(analytics queries)"]
     D --> C
 
-    A --> E["export_to_csv.py<br/>(optional exports)"]
-    E --> C
+    E["export_to_csv.py<br/>(optional exports)"] --> C
     E --> F["data/CSV-export/*.csv"]
 
-    A --> G["export_to_json.py<br/>(optional exports)"]
-    G --> C
+    G["export_to_json.py<br/>(optional exports)"] --> C
     G --> H["data/JSON-export/*.json"]
 
     I["inspect_duckdb.py<br/>(optional inspection)"] --> C
@@ -128,6 +126,12 @@ python mini_data_mart.py
 python explore_mini_data_mart.py
 ```
 
+Optional exports (`run.py` does not run them):
+```bash
+python export_to_csv.py
+python export_to_json.py
+```
+
 ---
 
 ## Where outputs go
@@ -144,17 +148,19 @@ python explore_mini_data_mart.py
 ## Reset / rebuild from scratch (safe cleanup)
 
 ### Safe to delete (generated outputs)
-You can delete these at any time; they are recreated by the scripts:
+You can delete these at any time; `run.py` recreates the database and the export scripts recreate the export folders:
 
 - `mini_data_mart.duckdb`
 - `data/CSV-export/`
 - `data/JSON-export/`
 
-### One-command reset (macOS/Linux)
+### Reset commands (macOS/Linux)
 ```bash
 rm -f mini_data_mart.duckdb
 rm -rf data/CSV-export data/JSON-export
 python run.py
+python export_to_csv.py
+python export_to_json.py
 ```
 
 ---
