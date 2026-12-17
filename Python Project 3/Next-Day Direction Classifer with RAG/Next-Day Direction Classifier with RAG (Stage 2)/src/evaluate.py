@@ -182,7 +182,7 @@ def evaluate_run(
     rid, run_dir = _find_run_dir(run_id)
     meta = _load_run_meta(run_dir)
 
-    processed_path = Path(processed_csv) if processed_csv else _default_processed_path(run_dir, rid)
+    processed_path = Path(processed_csv).resolve() if processed_csv else _default_processed_path(run_dir, rid)
 
     df = load_processed_df(processed_path)
 
@@ -231,8 +231,8 @@ def evaluate_run(
 
     run_context = {
         "run_id": rid,
-        "processed_csv": processed_path.as_posix(),
-        "model_path": model_path.as_posix(),
+        "processed_csv": CFG.rel(processed_path),
+        "model_path": CFG.rel(model_path),
         "features_used": feats,
         "target_col": target,
         "split": {

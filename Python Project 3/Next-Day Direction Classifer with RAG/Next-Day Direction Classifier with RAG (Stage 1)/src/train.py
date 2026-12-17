@@ -111,8 +111,8 @@ def main():
         "start_date": CFG.start_date,
         "end_date": CFG.end_date,
         "timestamp": stamp,
-        "raw_saved_to": raw_path,
-        "processed_saved_to": processed_path,
+        "raw_saved_to": CFG.rel(raw_path),
+        "processed_saved_to": CFG.rel(processed_path),
         "n_rows_after_features": int(len(df)),
         "split": {
             "train": int(len(train_df)),
@@ -131,8 +131,8 @@ def main():
     report.append("- Time-based split (no shuffling)\n")
     report.append("- Local learning project; not investment advice.\n")
     report.append("\n## Data Exports\n")
-    report.append(f"- Raw data: `{raw_path}`\n")
-    report.append(f"- Processed data: `{processed_path}`\n")
+    report.append(f"- Raw data: `{CFG.rel(raw_path)}`\n")
+    report.append(f"- Processed data: `{CFG.rel(processed_path)}`\n")
     report.append("\n## Validation Metrics\n")
     report.append(f"- Baseline (majority) accuracy: **{base_val_acc:.3f}**\n")
     report.append(f"- Logistic Regression accuracy: **{val_acc:.3f}**\n")

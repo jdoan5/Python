@@ -3,7 +3,7 @@
 A compact, **diagram‑first** project for training and serving a churn classifier.  
 This README is ready to paste into your repository and renders diagrams on GitHub (Mermaid).
 
-> **Tech highlights:** Python, scikit‑learn / XGBoost or LightGBM, SHAP, permutation importance, reproducible runs.
+> **Tech highlights:** Python, scikit‑learn (logistic regression), SHAP, permutation importance, reproducible runs.
 
 ---
 
@@ -16,23 +16,21 @@ This README is ready to paste into your repository and renders diagrams on GitHu
 python -m venv .venv && source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
 
 # 2) install common deps
-pip install -U pandas numpy scikit-learn xgboost lightgbm shap matplotlib joblib
+pip install -U pandas numpy scikit-learn shap matplotlib joblib
 
 # 3) run a baseline
-python baseline.py --data data.csv
+python baseline.py
 
 # 4) train a model
-python train.py --data data.csv --model-out models/model.pkl --encoders-out models/encoders.pkl --run-dir runs/exp_001
+python train.py
 
 # 5) explainability (SHAP + permutation importance)
-python shap_explain.py --model models/model.pkl --encoders models/encoders.pkl --data data.csv --out runs/exp_001/shap/
-python perm_importance.py --model models/model.pkl --encoders models/encoders.pkl --data data.csv --out runs/exp_001/perm/
+python shap_explain.py
+python perm_importance.py
 
 # 6) predict
-python predict.py --model models/model.pkl --encoders models/encoders.pkl --json '{"tenure_months": 12, "monthly_fee": 69.0, "auto_pay": true, "support_tickets_90d": 2, "segment":"consumer"}'
+python predict.py --json '{"tenure": 12, "monthly_charges": 70.35, "total_charges": 844.2, "contract": "Month-to-month", "payment_method": "Credit card", "gender": "Female", "senior_citizen": 0}'
 ```
-
-> Tip: Replace `xgboost` with `lightgbm` if preferred; scripts are agnostic as long as the estimator implements `.fit` and `.predict_proba`.
 
 ---
 
@@ -95,7 +93,7 @@ flowchart TB
   SRC[Raw CSV/Parquet] --> CLN[Clean & Impute]
   CLN --> FE[Feature Engineering<br/> (encoders, bins, ratios)]
   FE --> SPLIT{Train/Valid/Test}
-  SPLIT --> TRN[Train Model<br/>(XGB/LGBM/SKLearn)]
+  SPLIT --> TRN[Train Model<br/>(logistic regression)]
   TRN --> EVAL[Evaluate<br/>(AUC/PR, F1, Recall@K)]
   TRN --> EXPL[Explainability<br/>(SHAP, PermImport)]
   EVAL --> ART[Persist Artifacts]
@@ -210,12 +208,12 @@ flowchart LR
 ## CLI (Arguments Summary)
 
 - `baseline.py` — quick sanity model & metrics on `data.csv`
-- `train.py` — trains, evaluates, saves `models/model.pkl` and `models/encoders.pkl`
+- `train.py` — trains, evaluates, saves `models/churn_model.joblib` and `runs/threshold.json`
 - `predict.py` — loads artifacts and scores single JSON or a CSV
 - `shap_explain.py` — SHAP global & local plots
 - `perm_importance.py` — permutation feature importance
 
-> All scripts accept `--help` for exact flags.
+> `predict.py --help` shows its options; the other scripts take none.
 
 ---
 

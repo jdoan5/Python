@@ -63,5 +63,10 @@ class Config:
         self.data_raw.mkdir(parents=True, exist_ok=True)
         self.data_processed.mkdir(parents=True, exist_ok=True)
 
+    def rel(self, path) -> str:
+        """Path relative to the project folder, so saved files never contain the full local path."""
+        path = Path(path)
+        return path.relative_to(self.project_dir).as_posix() if path.is_relative_to(self.project_dir) else path.name
+
 
 CFG = Config()

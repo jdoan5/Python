@@ -5,7 +5,7 @@ Stage 1 focuses on the **schema + ETL build script** and a simple **exploration 
 
 ## Data note (important)
 All data in Stage 1 is **synthetic / manually seeded for learning purposes** (hardcoded inserts in `mini_data_mart.py`).  
-It does **not** contain real customer data or production data. fileciteturn60file6L5-L8
+It does **not** contain real customer data or production data.
 
 ---
 
@@ -17,7 +17,7 @@ It does **not** contain real customer data or production data. filecitetur
 - Example analytics queries (revenue by customer and category)
 - Optional exports:
   - `data/CSV-export/` (CSV)
-  - `data/JSON-export/` (JSON) fileciteturn60file6L11-L22
+  - `data/JSON-export/` (JSON)
 
 ---
 
@@ -127,7 +127,6 @@ Or run the steps explicitly:
 python mini_data_mart.py
 python explore_mini_data_mart.py
 ```
-fileciteturn60file15L5-L30
 
 ---
 
@@ -138,7 +137,7 @@ python explore_mini_data_mart.py
 - CSV exports:
   - `data/CSV-export/*.csv`
 - JSON exports:
-  - `data/JSON-export/*.json` fileciteturn60file15L44-L52
+  - `data/JSON-export/*.json`
 
 ---
 
@@ -149,7 +148,7 @@ You can delete these at any time; they are recreated by the scripts:
 
 - `mini_data_mart.duckdb`
 - `data/CSV-export/`
-- `data/JSON-export/` fileciteturn60file15L55-L63
+- `data/JSON-export/`
 
 ### One-command reset (macOS/Linux)
 ```bash
@@ -175,7 +174,6 @@ That usually means the DB was deleted but not rebuilt yet:
 python mini_data_mart.py
 python explore_mini_data_mart.py
 ```
-fileciteturn60file11L55-L71
 
 ---
 

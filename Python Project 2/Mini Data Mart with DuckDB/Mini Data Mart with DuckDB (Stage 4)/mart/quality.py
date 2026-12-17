@@ -12,7 +12,7 @@ def run_checks(cfg: MartConfig) -> bool:
     con = connect(cfg)
     report: dict = {
         "ts_utc": datetime.utcnow().isoformat() + "Z",
-        "db_path": cfg.DB_PATH.as_posix(),
+        "db_path": cfg.DB_PATH.name,
         "checks": [],
         "ok": True,
     }

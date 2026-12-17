@@ -11,7 +11,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 from .schemas import CoachResponse, SpendingProfile
 
 BASE_DIR = Path(__file__).resolve().parent
-KB_DIR = BASE_DIR / "kb"
+KB_DIR = BASE_DIR.parent / "kb"
 
 # In-memory KB index
 _vectorizer: TfidfVectorizer | None = None
@@ -22,7 +22,7 @@ _doc_matrix = None  # scipy.sparse matrix or None
 
 def ensure_kb_index() -> None:
     """
-    Load all Markdown files from app/kb and build a simple TF-IDF index.
+    Load all Markdown files from kb/ and build a simple TF-IDF index.
 
     This is called once on startup from api.py (_startup), and can also be
     called lazily from generate_coach_response.
@@ -69,7 +69,7 @@ def _extract_bullet_tips(md_text: str, max_tips: int = 5) -> List[str]:
     for line in md_text.splitlines():
         stripped = line.strip()
         if stripped.startswith("- ") or stripped.startswith("* "):
-            tip = stripped[2:].strip()
+            tip = stripped[2:].replace("**", "").strip()
             if tip and tip not in tips:
                 tips.append(tip)
         if len(tips) >= max_tips:

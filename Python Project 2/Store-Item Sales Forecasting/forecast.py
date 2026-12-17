@@ -22,7 +22,7 @@ fc_rows = []
 for step in range(1, h+1):
     future_day = last_date + pd.Timedelta(days=step)
     tmp = history.copy()
-    feat = tmp.groupby(["store","item"], group_keys=False).apply(add_features)
+    feat = pd.concat([add_features(g) for _, g in tmp.groupby(["store","item"])])
     feat = feat[feat["date"] == history["date"].max()]  # last available features per series
     X = feat[X_cols]
     yhat = model.predict(X)

@@ -27,5 +27,10 @@ class Config:
 
     random_state: int = 42
 
+    def rel(self, path) -> str:
+        """Path relative to the project folder, so saved files never contain the full local path."""
+        path = Path(path)
+        return path.relative_to(self.root).as_posix() if path.is_relative_to(self.root) else path.name
+
 
 CFG = Config()

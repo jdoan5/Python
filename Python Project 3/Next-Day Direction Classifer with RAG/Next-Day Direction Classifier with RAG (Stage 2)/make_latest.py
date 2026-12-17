@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
@@ -60,8 +61,7 @@ def _copy_or_link(src: Path, dst: Path, mode: str) -> None:
 
     if mode == "symlink":
         # Make relative symlinks so the folder is portable
-        rel = src.relative_to(dst.parent) if src.is_relative_to(dst.parent) else src
-        dst.symlink_to(rel)
+        dst.symlink_to(os.path.relpath(src, dst.parent))
     else:
         shutil.copy2(src, dst)
 
@@ -112,7 +112,8 @@ def main() -> int:
     # Optional: dump CFG snapshot for sanity/debug
     if CFG is not None:
         try:
-            snap = asdict(CFG) if is_dataclass(CFG) else str(CFG)
+            snap = asdict(CFG) if is_dataclass(CFG) else {"cfg": str(CFG)}
+            snap = {k: CFG.rel(v) if isinstance(v, Path) else v for k, v in snap.items()}
             (reports_dir / "latest_cfg.txt").write_text(f"{snap}\n", encoding="utf-8")
         except Exception:
             pass

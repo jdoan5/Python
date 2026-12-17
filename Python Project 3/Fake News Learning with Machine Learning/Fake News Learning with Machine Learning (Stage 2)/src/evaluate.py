@@ -234,7 +234,7 @@ def main() -> None:
         "confusion_matrix": confusion_matrix(y_test, best_pred).tolist(),
         "classification_report": classification_report(y_test, best_pred, output_dict=True),
         "label_map_int_to_name": {str(k): v for k, v in label_map.items()},
-        "dataset": str(data_path),
+        "dataset": data_path.name,
         "text_col": args.text_col,
         "label_col": args.label_col,
         "tfidf": {

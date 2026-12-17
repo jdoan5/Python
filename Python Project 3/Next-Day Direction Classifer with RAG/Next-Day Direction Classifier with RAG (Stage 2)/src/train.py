@@ -32,7 +32,7 @@ def _json_safe(obj: Any) -> Any:
     into JSON-safe primitives.
     """
     if isinstance(obj, Path):
-        return str(obj)
+        return CFG.rel(obj)
 
     # numpy scalars
     if isinstance(obj, (np.integer,)):
@@ -223,8 +223,8 @@ def train_one_symbol(symbol: str) -> Path:
     report_lines.append("- Local learning project; not investment advice.\n\n")
 
     report_lines.append("## Data Snapshots\n")
-    report_lines.append(f"- Raw saved: `{raw_path}`\n")
-    report_lines.append(f"- Processed saved: `{processed_path}`\n\n")
+    report_lines.append(f"- Raw saved: `{CFG.rel(raw_path)}`\n")
+    report_lines.append(f"- Processed saved: `{CFG.rel(processed_path)}`\n\n")
 
     report_lines.append("## Validation Results\n")
     report_lines.append(

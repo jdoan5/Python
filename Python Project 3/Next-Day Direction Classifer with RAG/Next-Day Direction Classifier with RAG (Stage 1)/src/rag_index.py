@@ -20,7 +20,7 @@ def build_index():
             except Exception:
                 continue
             docs.append(text)
-            paths.append(str(p))
+            paths.append(CFG.rel(p))
 
     if not docs:
         raise RuntimeError("No run docs found. Train at least one run first.")

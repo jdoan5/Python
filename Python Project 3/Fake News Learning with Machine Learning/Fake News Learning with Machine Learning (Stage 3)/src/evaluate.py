@@ -309,12 +309,12 @@ def main() -> None:
     metrics.update(
         {
             "stage": 3,
-            "model_path": str(model_path),
-            "dataset": str(data_path),
+            "model_path": model_path.name,
+            "dataset": data_path.name,
             "text_col": args.text_col,
             "label_col": args.label_col,
             "eval_split": {"test_size": args.test_size, "random_state": args.random_state},
-            "threshold_sweep_path": str(out_path),
+            "threshold_sweep_path": out_path.name,
             "chosen_threshold": chosen_threshold,
             "threshold_metric": args.metric,
             "threshold_score_method": score_method,

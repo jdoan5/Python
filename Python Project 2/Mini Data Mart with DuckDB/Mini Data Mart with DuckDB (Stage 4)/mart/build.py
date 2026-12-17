@@ -16,11 +16,18 @@ def _csv_columns(con, csv_path: Path) -> List[str]:
     return [r[0] for r in rows]
 
 
+def _drop_staging(con, name: str) -> None:
+    """Drop a staging table; databases built by older versions have a view with that name."""
+    kind = con.execute("SELECT table_type FROM information_schema.tables WHERE table_name = ?;", [name]).fetchone()
+    if kind:
+        con.execute(f"DROP {'VIEW' if kind[0] == 'VIEW' else 'TABLE'} {name};")
+
+
 def _drop_existing(con) -> None:
-    con.execute("DROP VIEW IF EXISTS stg_sales;")
-    con.execute("DROP VIEW IF EXISTS stg_dim_customer;")
-    con.execute("DROP VIEW IF EXISTS stg_dim_product;")
-    con.execute("DROP VIEW IF EXISTS stg_dim_date;")
+    _drop_staging(con, "stg_sales")
+    _drop_staging(con, "stg_dim_customer")
+    _drop_staging(con, "stg_dim_product")
+    _drop_staging(con, "stg_dim_date")
 
     con.execute("DROP TABLE IF EXISTS fact_sales;")
     con.execute("DROP TABLE IF EXISTS dim_customer;")
@@ -101,7 +108,7 @@ def build(cfg: MartConfig, reset: bool = True, strict: bool = True) -> Dict[str,
       - data/input/dim_date.csv (optional; else computed)
 
     Behavior:
-      - Creates a staging view from fact_sales.csv with robust casting.
+      - Creates a staging table from fact_sales.csv with robust casting.
       - Uses dim CSVs if present; otherwise derives dims from the fact.
       - Builds fact_sales with resolved keys.
       - If strict=True: fail-fast when keys cannot be resolved.
@@ -141,12 +148,16 @@ def build(cfg: MartConfig, reset: bool = True, strict: bool = True) -> Dict[str,
         has_product_name = "product_name" in fact_cols
         has_category = "category" in fact_cols
 
-        con.execute("DROP VIEW IF EXISTS stg_sales;")
+        _drop_staging(con, "stg_sales")
 
-        # Create a normalized staging view.
+        # Create a normalized staging table (a view would save the full path of the CSV in the database file).
         # Keep both ID and name fields if present to support flexible joins.
+        # Read the CSV first and cast afterwards: with the casts directly on read_csv_auto, DuckDB can cast
+        # while reading, and one unreadable value then stops the build instead of becoming NULL.
+        # sample_size=-1 looks at every row before choosing the column types, not only at the first 20,480.
         stg_sql = f"""
-            CREATE VIEW stg_sales AS
+            CREATE TABLE stg_sales AS
+            WITH raw AS MATERIALIZED (SELECT * FROM read_csv_auto('{cfg.FACT_SALES_CSV.as_posix()}', sample_size=-1))
             SELECT
                 {"TRY_CAST(sale_id AS BIGINT) AS sale_id," if has_sale_id else ""}
                 {"TRY_CAST(customer_id AS BIGINT) AS customer_id," if has_customer_id else "NULL::BIGINT AS customer_id,"}
@@ -158,7 +169,7 @@ def build(cfg: MartConfig, reset: bool = True, strict: bool = True) -> Dict[str,
                 TRY_CAST(order_date AS DATE) AS order_date,
                 TRY_CAST(quantity AS INTEGER) AS quantity,
                 TRY_CAST(unit_price AS DOUBLE) AS unit_price
-            FROM read_csv_auto('{cfg.FACT_SALES_CSV.as_posix()}');
+            FROM raw;
         """
         con.execute(stg_sql)
 
@@ -170,11 +181,11 @@ def build(cfg: MartConfig, reset: bool = True, strict: bool = True) -> Dict[str,
         if cfg.DIM_CUSTOMER_CSV.exists():
             dim_cols = set(_csv_columns(con, cfg.DIM_CUSTOMER_CSV))
             _require_any(dim_cols, ("customer_id", "customer_name"), "dim_customer.csv")
-            con.execute("DROP VIEW IF EXISTS stg_dim_customer;")
+            _drop_staging(con, "stg_dim_customer")
             con.execute(f"""
-                CREATE VIEW stg_dim_customer AS
+                CREATE TABLE stg_dim_customer AS
                 SELECT *
-                FROM read_csv_auto('{cfg.DIM_CUSTOMER_CSV.as_posix()}');
+                FROM read_csv_auto('{cfg.DIM_CUSTOMER_CSV.as_posix()}', sample_size=-1);
             """)
 
             # If customer_id missing, generate stable surrogate keys
@@ -213,11 +224,11 @@ def build(cfg: MartConfig, reset: bool = True, strict: bool = True) -> Dict[str,
         if cfg.DIM_PRODUCT_CSV.exists():
             dim_cols = set(_csv_columns(con, cfg.DIM_PRODUCT_CSV))
             _require_any(dim_cols, ("product_id", "product_name"), "dim_product.csv")
-            con.execute("DROP VIEW IF EXISTS stg_dim_product;")
+            _drop_staging(con, "stg_dim_product")
             con.execute(f"""
-                CREATE VIEW stg_dim_product AS
+                CREATE TABLE stg_dim_product AS
                 SELECT *
-                FROM read_csv_auto('{cfg.DIM_PRODUCT_CSV.as_posix()}');
+                FROM read_csv_auto('{cfg.DIM_PRODUCT_CSV.as_posix()}', sample_size=-1);
             """)
 
             if "product_id" in dim_cols:
@@ -254,11 +265,11 @@ def build(cfg: MartConfig, reset: bool = True, strict: bool = True) -> Dict[str,
         if cfg.DIM_DATE_CSV.exists():
             dim_cols = set(_csv_columns(con, cfg.DIM_DATE_CSV))
             _require_any(dim_cols, ("date",), "dim_date.csv")
-            con.execute("DROP VIEW IF EXISTS stg_dim_date;")
+            _drop_staging(con, "stg_dim_date")
             con.execute(f"""
-                CREATE VIEW stg_dim_date AS
+                CREATE TABLE stg_dim_date AS
                 SELECT *
-                FROM read_csv_auto('{cfg.DIM_DATE_CSV.as_posix()}');
+                FROM read_csv_auto('{cfg.DIM_DATE_CSV.as_posix()}', sample_size=-1);
             """)
 
             # Compute missing attributes if not provided

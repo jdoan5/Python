@@ -15,6 +15,13 @@ def _csv_columns(con, csv_path: Path) -> List[str]:
     return [r[0] for r in rows]
 
 
+def _drop_staging(con, name: str) -> None:
+    """Drop a staging table; databases built by older versions have a view with that name."""
+    kind = con.execute("SELECT table_type FROM information_schema.tables WHERE table_name = ?;", [name]).fetchone()
+    if kind:
+        con.execute(f"DROP {'VIEW' if kind[0] == 'VIEW' else 'TABLE'} {name};")
+
+
 def _drop_existing(con) -> None:
     con.execute("DROP TABLE IF EXISTS fact_sales;")
     con.execute("DROP TABLE IF EXISTS dim_customer;")
@@ -39,8 +46,8 @@ def build(cfg: MartConfig, reset: bool = True) -> Dict[str, int]:
 
         cols = set(_csv_columns(con, cfg.FACT_SALES_CSV))
 
-        # Create a normalized staging view.
-        con.execute("DROP VIEW IF EXISTS stg_sales;")
+        # Create a normalized staging table (a view would save the full path of the CSV in the database file).
+        _drop_staging(con, "stg_sales")
 
         has_sale_id = "sale_id" in cols
 
@@ -59,8 +66,12 @@ def build(cfg: MartConfig, reset: bool = True) -> Dict[str, int]:
             if req not in cols:
                 raise ValueError(f"fact_sales.csv must include '{req}' column.")
 
+        # Read the CSV first and cast afterwards: with the casts directly on read_csv_auto, DuckDB can cast
+        # while reading, and one unreadable value then stops the build instead of becoming NULL.
+        # sample_size=-1 looks at every row before choosing the column types, not only at the first 20,480.
         stg_select = f"""
-            CREATE VIEW stg_sales AS
+            CREATE TABLE stg_sales AS
+            WITH raw AS MATERIALIZED (SELECT * FROM read_csv_auto('{cfg.FACT_SALES_CSV.as_posix()}', sample_size=-1))
             SELECT
                 {"TRY_CAST(sale_id AS BIGINT) AS sale_id," if has_sale_id else ""}
                 {"TRY_CAST(customer_id AS BIGINT) AS customer_id," if has_customer_id else ""}
@@ -72,7 +83,7 @@ def build(cfg: MartConfig, reset: bool = True) -> Dict[str, int]:
                 TRY_CAST(order_date AS DATE) AS order_date,
                 TRY_CAST(quantity AS INTEGER) AS quantity,
                 TRY_CAST(unit_price AS DOUBLE) AS unit_price
-            FROM read_csv_auto('{cfg.FACT_SALES_CSV.as_posix()}');
+            FROM raw;
         """
         con.execute(stg_select)
 

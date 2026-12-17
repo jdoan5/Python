@@ -20,7 +20,7 @@ LOGGER = logging.getLogger(__name__)
 def _json_safe(obj: Any) -> Any:
     """Recursively convert Path objects (and nested structures) into JSON-safe values."""
     if isinstance(obj, Path):
-        return obj.as_posix()
+        return CFG.rel(obj)
     if isinstance(obj, dict):
         return {k: _json_safe(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
@@ -116,7 +116,9 @@ def _chunk_text(text: str, max_chars: int = 1400, overlap: int = 150) -> List[st
                 while start < len(b):
                     end = min(len(b), start + max_chars)
                     chunks.append(b[start:end].strip())
-                    start = max(0, end - overlap)
+                    if end == len(b):
+                        break
+                    start = max(start + 1, end - overlap)
                 continue
 
         cur.append(b)
@@ -167,7 +169,7 @@ def build_index_for_run(
             docs.append(
                 {
                     "source": name,
-                    "path": p.as_posix(),
+                    "path": CFG.rel(p),
                     "chunk_id": j,
                     "text": ch,
                 }
