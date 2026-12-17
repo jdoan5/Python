@@ -31,7 +31,6 @@ RAG Mini Chat (Stage 3)/
 │  ├─ chat_cli_stage3.py      # interactive chat: search, prompt, reply, log
 │  ├─ llm_client.py           # local stub for the LLM step
 │  ├─ config.yml              # settings
-│  ├─ chat_cli_stage2.py      # copy of the Stage 2 chat, not used here
 │  └─ __init__.py
 ├─ __init__.py
 ├─ README.md

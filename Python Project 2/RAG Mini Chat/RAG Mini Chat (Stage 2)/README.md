@@ -36,7 +36,6 @@ RAG Mini Chat (Stage 2)/
 │  ├─ retrieval.py                 # search() + answer_question()
 │  ├─ chat_cli_stage2.py           # command-line chat loop
 │  ├─ llm_client.py                # local stub for the LLM step, not used by the local chat
-│  ├─ chat_cli1.py                 # copy of the Stage 1 chat, not used here
 │  └─ __init__.py
 ├─ retrieval-version-with-OpenAI   # OpenAI version of rag/retrieval.py
 ├─ OpenAI-API-version              # OpenAI version of rag/llm_client.py
