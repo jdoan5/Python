@@ -104,7 +104,7 @@ python -m apps.github_triage.cli \
 
 The search_codebase tool returns 'No matches' even when I know the string
 exists. Tried with 'def' and got nothing." \
-  --repo "Python Project 6 - AI Agents"
+  --repo .
 ```
 
 The agent will:
@@ -115,7 +115,7 @@ The agent will:
 ### Run the evals
 
 ```bash
-PYTHONPATH=. python -m apps.github_triage.evals "Python Project 6 - AI Agents"
+PYTHONPATH=. python -m apps.github_triage.evals .
 ```
 
 Three cases covering grounded-bug-report, feature-vs-bug distinction, and
@@ -123,7 +123,10 @@ needs-info handling. Scored 1-5 by an LLM judge against per-case rubrics.
 
 ### Run the tests
 
+The first line installs the test tools (pytest, from the `dev` extra); it is needed only once.
+
 ```bash
+pip install -e ".[dev]"
 PYTHONPATH=. pytest tests/ -v
 ```
 
@@ -198,11 +201,14 @@ The agent will:
 
 ## Tests
 
+The first line installs the test tools (pytest, from the `dev` extra); it is needed only once.
+
 ```bash
+pip install -e ".[dev]"
 PYTHONPATH=. pytest tests/ -v
 ```
 
-17 unit tests covering tool registries, path traversal protection, HTML
+19 unit tests covering tool registries, path traversal protection, HTML
 stripping, SQLite tracker validation, arXiv feed parsing, and category
 allowlisting.
 

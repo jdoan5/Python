@@ -64,8 +64,8 @@ Python 3.10+ is recommended (tested on 3.13).
 From the project root:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: python -m venv .venv, then .venv\Scripts\activate
 
 pip install -r requirements.txt
 ```

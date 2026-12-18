@@ -102,7 +102,8 @@ Use Python 3.11 or newer. From the **Stage 1** root directory:
 1. (Optional) create and activate a virtual environment:
 
    ```bash
-   python -m venv .venv
+   python3 -m venv .venv
+   # or: python -m venv .venv    # Windows
    source .venv/bin/activate   # macOS / Linux
    # or: .venv\Scripts\activate  # Windows
    ```

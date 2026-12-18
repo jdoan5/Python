@@ -1,3 +1,6 @@
 pandas
 duckdb
 python-dateutil
+plotly
+dash
+streamlit

@@ -22,7 +22,7 @@ flowchart LR
   C --> E["Processed outputs<br/>data/processed/kpi_ticket_volume_daily.csv, kpi_by_priority.csv"]
 
   D --> F["KPIs / queries<br/>inspect_duckdb.py"]
-  D --> G["Dashboards / reporting<br/>Dash (plotly, Streamlit, etc."]
+  D --> G["Dashboards / reporting<br/>Dash (plotly, Streamlit, etc.)"]
 
   subgraph Notes["Notes"]
     N1["Replace synthetic CSV with real data (same columns)<br/>or update ETL mappings"]
@@ -47,7 +47,7 @@ Support Ticket Analytics/
 ├─ inspect_duckdb.py
 ├─ requirements.txt
 ├─ tickets.duckdb
-|─ app.py           #(optional) Dash (plotpy app for dashboard)
+|─ app.py           #(optional) Dash (plotly app for dashboard)
 |- streamlit_app.py #(optional) Streamlit app for dashboard
 └─ README.md
 ```
@@ -57,11 +57,11 @@ Support Ticket Analytics/
 ## Setup
 
 ```bash
-# 1) Create a virtual environment (recommended)
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\\Scripts\\activate
+# 1. Create a virtual environment, recommended
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: python -m venv .venv, then .venv\Scripts\activate
 
-# 2) Install dependencies
+# 2. Install dependencies
 pip install -r requirements.txt
 ```
 
@@ -112,6 +112,15 @@ You should see:
 
 - A list of tables (for example `fact_tickets`)
 - A small sample printed to the console
+
+### 4) Open a dashboard (optional)
+
+Both read the CSVs in `data/processed/` from step 2. `python app.py` serves the Dash app at http://127.0.0.1:8050, `streamlit run streamlit_app.py` the Streamlit app at http://localhost:8501. Each keeps running until you press Ctrl+C. The first `streamlit run` on a computer asks for an e-mail address; press Enter to skip it.
+
+```bash
+python app.py
+streamlit run streamlit_app.py
+```
 
 ---
 

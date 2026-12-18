@@ -118,8 +118,8 @@ graph TD
 From the Stage 3 project root (the directory with `Dockerfile`):
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate  # Windows: python -m venv .venv, then .venv\Scripts\activate
 
 pip install --upgrade pip
 pip install -r requirements.txt

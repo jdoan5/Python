@@ -72,7 +72,8 @@ Use Python 3.11 or newer. All stages share the same Python dependencies. Run the
 
 ```bash
 # 1. Create and activate a virtual environment (recommended)
-python -m venv .venv
+python3 -m venv .venv
+# or: python -m venv .venv    # Windows
 source .venv/bin/activate       # macOS / Linux
 # or: .venv\Scripts\activate  # Windows
 

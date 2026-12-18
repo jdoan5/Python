@@ -69,8 +69,8 @@ graph TD
 From the Stage 2 project root:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate  # Windows: python -m venv .venv, then .venv\Scripts\activate
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
