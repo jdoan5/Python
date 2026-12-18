@@ -19,3 +19,6 @@ build-backend = "hatchling.build"
 
 [project.scripts]
 mycli = "cli_app.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cli_app"]

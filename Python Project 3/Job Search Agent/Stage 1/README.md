@@ -44,7 +44,7 @@ posting URL/file
 [4] GATE       human reviews in terminal → approve/reject
    │
    ▼ (only if approved)
-output/<date>_<company>.md + .json sidecar
+Stage 1/output/<date>_<time>_<company>.md + .json sidecar
 ```
 
 ## Setup
@@ -87,14 +87,14 @@ prompt. Reject and nothing is written.
 
 ## Running in PyCharm
 
-1. **File → Open** → this folder (`Job Search Agent`)
+1. **File → Open** → the `Job Search Agent` folder, one level above this README
 2. **Settings → Project → Python Interpreter → Add Existing** → `.venv/bin/python`
 3. Run configs:
-   - **Tests**: right-click `tests/` → *Run 'pytest in tests'*
+   - **Tests**: right-click `Stage 1/tests/` → *Run 'pytest in tests'*
    - **CLI**: Run → Edit Configurations → new *Python* config →
      module `job_agent.cli`, parameters `run saved_posting.txt`,
-     working directory = project root. The approval prompt runs in the
-     PyCharm run console.
+     working directory = the `Job Search Agent` folder. The approval
+     prompt runs in the PyCharm run console.
 
 ## Tests
 

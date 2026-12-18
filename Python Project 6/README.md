@@ -53,6 +53,7 @@ back as `tool_result`s. The system prompt is cached via
 cd "Python Project 6"
 python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
 
 # CLI only
 pip install -e .

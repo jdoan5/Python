@@ -8,7 +8,7 @@ This project shows an end-to-end path from **raw tickets → curated “mini mar
 
 - **Data generation**: create a realistic synthetic support ticket CSV (or swap in a real export).
 - **ETL + data modeling**: clean/enrich ticket data and build a **DuckDB** mini data mart.
-- **Ops KPIs**: ticket volume, backlog, simple SLA proxy measures, and trend slices.
+- **Ops KPIs**: ticket volume, simple SLA proxy measures, and trend slices.
 
 ---
 
@@ -93,7 +93,7 @@ python etl_build_mart.py
 This step will:
 
 - Read `data/raw/support_tickets.csv`
-- Clean and enrich the ticket data (e.g., normalize fields, derive time features, compute simple SLA/backlog signals)
+- Clean and enrich the ticket data (e.g., normalize fields, derive time features, compute simple SLA signals)
 - Write:
   - `tickets.duckdb` (DuckDB database)
   - processed CSVs into `data/processed/`

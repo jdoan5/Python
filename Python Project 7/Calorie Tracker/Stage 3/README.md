@@ -11,8 +11,8 @@ python3 -m venv .venv                       # needs Python 3.12 or newer
 source .venv/bin/activate                   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate                    # adds the authtoken table
-python manage.py runserver
 python manage.py test                       # 44 tests
+python manage.py runserver
 ```
 
 ## The API

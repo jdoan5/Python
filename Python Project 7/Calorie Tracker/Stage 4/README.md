@@ -23,8 +23,8 @@ cd "Stage 4"
 python3 -m venv .venv        # needs Python 3.12 or newer
 source .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python manage.py migrate && python manage.py runserver
 python manage.py test        # 44 tests, dev settings
+python manage.py migrate && python manage.py runserver
 ```
 
 **2. Prod settings locally, no Docker** (the fastest way to see the split):
