@@ -19,7 +19,10 @@ docker-compose.yml  web + postgres:17, healthchecked, loopback-only port
 **1. Dev, unchanged from Stage 3** (SQLite, runserver):
 
 ```bash
-source .venv/bin/activate
+cd "Stage 4"
+python3 -m venv .venv        # needs Python 3.12 or newer
+source .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 python manage.py migrate && python manage.py runserver
 python manage.py test        # 44 tests, dev settings
 ```

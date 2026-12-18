@@ -25,7 +25,7 @@ python manage.py createsuperuser        # then visit /admin/
 Tests:
 
 ```bash
-python manage.py test                   # 15 tests, isolated throwaway DB
+python manage.py test                   # 17 tests, isolated throwaway DB
 ```
 
 ## PyCharm setup

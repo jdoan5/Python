@@ -1,15 +1,14 @@
-# Support Ticket Analytics (Ops KPIs + NLP)
+# Support Ticket Analytics (Ops KPIs)
 
 Small analytics playground for IT/support tickets.
 
-This project shows an end-to-end path from **raw tickets → curated “mini mart” (DuckDB) → KPI queries for reporting/dashboards**, with optional light text analysis for issue themes.
+This project shows an end-to-end path from **raw tickets → curated “mini mart” (DuckDB) → KPI queries for reporting/dashboards**.
 
 ## What this project demonstrates
 
 - **Data generation**: create a realistic synthetic support ticket CSV (or swap in a real export).
 - **ETL + data modeling**: clean/enrich ticket data and build a **DuckDB** mini data mart.
 - **Ops KPIs**: ticket volume, backlog, simple SLA proxy measures, and trend slices.
-- **(Optional) NLP basics**: simple keyword/topic and sentiment-style signals for recurring issues.
 
 ---
 
@@ -124,7 +123,6 @@ Typical operational KPIs you can build from a ticket mart:
 - **Backlog**: open tickets over time; aging buckets (e.g., > 7 days open)
 - **SLA proxy**: percent resolved within X hours/days (depending on your schema)
 - **Ops health**: mean/median time-to-first-response, mean/median time-to-resolution
-- **Text themes** (optional): top keywords, recurring phrases by category/product
 
 ---
 

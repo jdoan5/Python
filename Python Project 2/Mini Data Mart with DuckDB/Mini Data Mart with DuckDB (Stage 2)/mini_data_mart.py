@@ -16,7 +16,7 @@ Expected fact_sales.csv (recommended columns):
 - unit_price (required; number)
 
 Alternative supported (IDs-based) fact CSV:
-- sale_id, customer_id, product_id, order_date, quantity, unit_price
+- sale_id (optional), customer_id, product_id, order_date, quantity, unit_price
 (If you use IDs-based, you must also ensure dim tables exist or modify this script accordingly.)
 """
 
@@ -61,17 +61,32 @@ def _csv_columns() -> list[str]:
 
 cols = {c.lower() for c in _csv_columns()}
 
+# sale_id, region and category are optional: a missing column gets row numbers or 'Unknown'.
+SALE_ID = "COALESCE(TRY_CAST(sale_id AS INTEGER), ROW_NUMBER() OVER())" if "sale_id" in cols else "ROW_NUMBER() OVER()"
+REGION = "COALESCE(CAST(region AS VARCHAR), 'Unknown')" if "region" in cols else "'Unknown'"
+CATEGORY = "COALESCE(CAST(category AS VARCHAR), 'Unknown')" if "category" in cols else "'Unknown'"
+
+
+def _note_missing(*names: str) -> None:
+    # Name each optional column that is not in the header row, so a misspelt name is noticed.
+    used = {"sale_id": "row numbers", "region": "'Unknown'", "category": "'Unknown'"}
+    for name in names:
+        if name not in cols:
+            print(f"NOTE: no {name} column in fact_sales.csv; using {used[name]}.")
+
+
 # --- Stage 2: preferred "names-based" CSV ---
 if {"customer_name", "product_name", "order_date", "quantity", "unit_price"}.issubset(cols):
+    _note_missing("sale_id", "region", "category")
     con.execute(
         f"""
         CREATE TABLE stg_sales AS
         SELECT
-            COALESCE(TRY_CAST(sale_id AS INTEGER), ROW_NUMBER() OVER()) AS sale_id,
+            {SALE_ID} AS sale_id,
             CAST(customer_name AS VARCHAR) AS customer_name,
-            COALESCE(CAST(region AS VARCHAR), 'Unknown') AS region,
+            {REGION} AS region,
             CAST(product_name AS VARCHAR) AS product_name,
-            COALESCE(CAST(category AS VARCHAR), 'Unknown') AS category,
+            {CATEGORY} AS category,
             TRY_CAST(order_date AS DATE) AS order_date,
             TRY_CAST(quantity AS INTEGER) AS quantity,
             TRY_CAST(unit_price AS DOUBLE) AS unit_price
@@ -160,13 +175,14 @@ if {"customer_name", "product_name", "order_date", "quantity", "unit_price"}.iss
 
 # --- Alternative: IDs-based CSV (less friendly, but supported) ---
 elif {"customer_id", "product_id", "order_date", "quantity", "unit_price"}.issubset(cols):
+    _note_missing("sale_id")
     # In this mode, you are providing foreign keys directly.
     # This script creates dim_date, and loads fact_sales as-is.
     con.execute(
         f"""
         CREATE TABLE fact_sales AS
         SELECT
-            COALESCE(TRY_CAST(sale_id AS INTEGER), ROW_NUMBER() OVER()) AS sale_id,
+            {SALE_ID} AS sale_id,
             TRY_CAST(customer_id AS INTEGER) AS customer_id,
             TRY_CAST(product_id  AS INTEGER) AS product_id,
             TRY_CAST(order_date  AS DATE)    AS order_date,
@@ -201,7 +217,9 @@ else:
         "Unsupported fact_sales.csv format.\n"
         "Use names-based columns: customer_name, product_name, order_date, quantity, unit_price (recommended),\n"
         "optionally sale_id, region, category.\n"
-        "OR use IDs-based columns: customer_id, product_id, order_date, quantity, unit_price."
+        "OR use IDs-based columns: customer_id, product_id, order_date, quantity, unit_price.\n"
+        f"Columns found: {_csv_columns()}\n"
+        "If this list does not match your header row, check that every row has as many values as the header row."
     )
 
 

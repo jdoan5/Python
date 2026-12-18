@@ -205,13 +205,13 @@ To use your own data, copy the template and edit the copy. This replaces the sam
 cp fact_sales.template.csv fact_sales.csv
 ```
 
-Expected columns (keep all eight names in the header row):
+Expected columns (`sale_id`, `region` and `category` are optional; to leave one out, delete its name from the header row and its value from every row):
 
-- `sale_id` (integer; leave it empty in every row to number the rows automatically)
+- `sale_id` (integer; leave it empty in every row, or leave the column out, to number the rows automatically)
 - `customer_name`
-- `region` (may be empty; `Unknown` is used)
+- `region` (may be empty or left out; `Unknown` is used)
 - `product_name`
-- `category` (may be empty; `Unknown` is used)
+- `category` (may be empty or left out; `Unknown` is used)
 - `order_date` (YYYY-MM-DD)
 - `quantity` (integer)
 - `unit_price` (number)
@@ -267,9 +267,9 @@ python3 mini_data_mart.py
 python3 explore_mini_data_mart.py
 ```
 
-### Stage 2 binder / missing column errors
+### Stage 2 `Unsupported fact_sales.csv format`
 
-Your `fact_sales.csv` does not match the expected names-based column format.  
+The header row of `fact_sales.csv` is missing a required column (`customer_name`, `product_name`, `order_date`, `quantity` or `unit_price`), or a row has a different number of values than the header row.  
 Fix by starting from `fact_sales.template.csv`.
 
 ---

@@ -88,13 +88,13 @@ To use your own data, copy the template and edit the copy. This replaces the sam
 cp fact_sales.template.csv fact_sales.csv
 ```
 
-**Expected columns** (keep all eight names in the header row):
+**Expected columns** (`sale_id`, `region` and `category` are optional; to leave one out, delete its name from the header row and its value from every row):
 
-- `sale_id` (integer; leave it empty in every row to number the rows automatically)
+- `sale_id` (integer; leave it empty in every row, or leave the column out, to number the rows automatically)
 - `customer_name`
-- `region` (may be empty; `Unknown` is used)
+- `region` (may be empty or left out; `Unknown` is used)
 - `product_name`
-- `category` (may be empty; `Unknown` is used)
+- `category` (may be empty or left out; `Unknown` is used)
 - `order_date` (YYYY-MM-DD)
 - `quantity` (integer)
 - `unit_price` (number)
@@ -115,7 +115,7 @@ sale_id,customer_name,region,product_name,category,order_date,quantity,unit_pric
   - `dim_product` from distinct `(product_name, category)`
   - `dim_date` from distinct `order_date`
 - It loads `fact_sales` by joining the staging rows to those dimensions
-- `sale_id` is taken from the CSV; if it is empty, the row gets its row number
+- `sale_id` is taken from the CSV; if it is empty or the column is missing, the row gets its row number
 
 ---
 
@@ -193,11 +193,12 @@ python3 mini_data_mart.py
 python3 explore_mini_data_mart.py
 ```
 
-### Binder error mentioning missing columns (e.g., `sale_id`)
-Your CSV columns do not match the expected Stage 2 names-based format.
+### `Unsupported fact_sales.csv format`
+The header row of `fact_sales.csv` is missing a required column, or a row has a different number of values than the header row. The error lists the column names that were found.
 
 Fix:
-- Ensure the header row of `fact_sales.csv` has all eight columns: `sale_id`, `customer_name`, `region`, `product_name`, `category`, `order_date`, `quantity`, `unit_price`
+- Ensure the header row has `customer_name`, `product_name`, `order_date`, `quantity` and `unit_price` (`sale_id`, `region` and `category` are optional)
+- Ensure every row has one value for each name in the header row
 - Start from `fact_sales.template.csv`
 
 ### `No module named pip`, `No module named duckdb` or `No module named pandas`

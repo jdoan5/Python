@@ -49,18 +49,20 @@ output/<date>_<company>.md + .json sidecar
 
 ## Setup
 
+From the `Job Search Agent` folder, one level above this README:
+
 ```bash
-cd "Job Search Agent"
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
+python -m pip install --upgrade pip
+pip install -e "Stage 1[dev]"
 cp .env.example .env             # add your ANTHROPIC_API_KEY
 ```
 
-Then **replace the sample entries** in `data/experience_inventory.yaml` with
-your real experience. One achievement per entry, real metrics only, tags for
-retrieval. This file is the whole point — the agent can only claim what's in
-it.
+Then **replace the sample entries** in `Stage 1/data/experience_inventory.yaml`
+with your real experience. One achievement per entry, real metrics only, tags
+for retrieval. This file is the whole point — the agent can only claim what's
+in it.
 
 ## Usage
 

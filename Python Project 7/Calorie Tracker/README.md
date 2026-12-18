@@ -11,10 +11,10 @@ against a calorie goal, and browse historical intake.
   17-test suite. SQLite, dev server.
 - **Stage 2 (built)** — users & auth: signup/login/logout, `Meal.user`
   foreign key, login-required views, user-scoped querysets, per-view
-  isolation tests. 21 tests.
+  isolation tests. 26 tests.
 - **Stage 3 (built)** — Django REST Framework: token + session auth, a
   user-scoped ModelViewSet (cross-user access = 404), /api/meals/summary/
-  aggregation endpoint feeding a Chart.js trend, CSV export. 41 tests.
+  aggregation endpoint feeding a Chart.js trend, CSV export. 44 tests.
 - **Stage 4 (built)** — production posture: settings split (base/dev/prod),
   Postgres via DATABASE_URL, WhiteNoise + gunicorn, hardened prod settings
   (clean `check --deploy`), Docker + compose with healthchecks. 44 tests.

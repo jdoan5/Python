@@ -44,7 +44,9 @@ explicit pattern):
 
 ```bash
 cd "Stage 6"
-source .venv/bin/activate
+python3 -m venv .venv                   # needs Python 3.12 or newer
+source .venv/bin/activate               # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 DJANGO_SETTINGS_MODULE=config.settings.vercel \
   DJANGO_SECRET_KEY=migrate-only \
   DATABASE_URL='<your Neon connection string>' \

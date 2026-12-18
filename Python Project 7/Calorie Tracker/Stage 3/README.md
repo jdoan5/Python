@@ -7,10 +7,12 @@ a Chart.js daily-trend chart driven by the API, and CSV export.
 
 ```bash
 cd "Stage 3"
-source .venv/bin/activate
+python3 -m venv .venv                       # needs Python 3.12 or newer
+source .venv/bin/activate                   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 python manage.py migrate                    # adds the authtoken table
 python manage.py runserver
-python manage.py test                       # 41 tests
+python manage.py test                       # 44 tests
 ```
 
 ## The API

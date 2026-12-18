@@ -8,7 +8,9 @@ scoping, and the built-in auth system.
 
 ```bash
 cd "Stage 2"
-source .venv/bin/activate
+python3 -m venv .venv                       # needs Python 3.12 or newer
+source .venv/bin/activate                   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 python manage.py migrate
 python manage.py createsuperuser            # you'll want /admin/ anyway
 python manage.py seed_meals --username <your-username>
@@ -19,7 +21,7 @@ Visiting `/` anonymously now redirects to `/accounts/login/?next=/` — sign
 up at `/accounts/signup/`, or sign in. Tests:
 
 ```bash
-python manage.py test                       # 21 tests
+python manage.py test                       # 26 tests
 ```
 
 ## What Stage 2 adds (and the concepts behind it)

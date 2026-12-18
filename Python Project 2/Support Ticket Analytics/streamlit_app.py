@@ -16,7 +16,7 @@ VOLUME_PATH = PROCESSED / "kpi_ticket_volume_daily.csv"
 PRIORITY_PATH = PROCESSED / "kpi_by_priority.csv"
 
 st.title("Support Ticket Analytics Dashboard")
-st.caption("Ops KPIs + lightweight text analytics (synthetic data + ETL + mini mart)")
+st.caption("Ops KPIs (synthetic data + ETL + mini mart)")
 
 # ---------- Helpers ----------
 def load_csv(path: Path, parse_dates=None):
