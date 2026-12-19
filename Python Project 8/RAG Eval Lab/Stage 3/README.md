@@ -601,20 +601,28 @@ the benchmark machine.
 
 The other commands:
 
-```
-../.venv/bin/python analysis/v2_labels.py verify       # every draw recomputed, the label files checked
-../.venv/bin/python -m raglab golden pool              # exits 1 if any top-10 section is unjudged
+```bash
+# every draw recomputed, the label files checked
+../.venv/bin/python analysis/v2_labels.py verify
+# exits 1 if any top-10 section is unjudged
+../.venv/bin/python -m raglab golden pool
+
 ../.venv/bin/python -m raglab eval report results --markdown --cost results/cost.json
-../.venv/bin/python -m raglab eval report results --markdown --full    # TABLES.md
+# every table for every configuration, the content of TABLES.md
+../.venv/bin/python -m raglab eval report results --markdown --full
+
 ../.venv/bin/python -m raglab eval cost-chart results --out results/quality_cost.svg
-../.venv/bin/python -m raglab bench --out runs/cost.json   # timings on this machine; results/cost.json is the committed one
+# timings on this machine, while results/cost.json is the committed one
+../.venv/bin/python -m raglab bench --out runs/cost.json
+
 ../.venv/bin/python analysis/label_reliability.py
 ../.venv/bin/python analysis/truncation.py
 ../.venv/bin/python analysis/pool_effects.py
 ../.venv/bin/python analysis/extras.py
 ../.venv/bin/python analysis/perturbation.py
 ../.venv/bin/python -m pytest -q
-RAGLAB_COLD=1 ../.venv/bin/python -m pytest -q -k empty_cache   # the run from an empty cache (10–15 minutes)
+# the run from an empty cache, 10–15 minutes
+RAGLAB_COLD=1 ../.venv/bin/python -m pytest -q -k empty_cache
 ```
 
 **Reproducibility.** Byte-identical results are promised for the recorded

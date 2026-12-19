@@ -56,7 +56,15 @@ python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 python -m pip install --upgrade pip
 pip install -e "Stage 1[dev]"
-cp .env.example .env             # add your ANTHROPIC_API_KEY
+cp -n .env.example .env
+```
+
+Add your `ANTHROPIC_API_KEY` to `.env`. `cp -n` never overwrites an existing
+`.env`, so running these lines again keeps your key. In Windows PowerShell,
+where `cp` has no `-n`, use this instead of the `cp` line:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 Then **replace the sample entries** in `Stage 1/data/experience_inventory.yaml`
@@ -70,10 +78,10 @@ in it.
 # Full run against a posting URL
 python -m job_agent.cli run "https://jobs.example.com/backend-engineer-123"
 
-# Job boards that block bots? Save the posting text to a file:
+# For job boards that block bots, save the posting text to a file:
 python -m job_agent.cli run saved_posting.txt
 
-# Test retrieval directly (tune your inventory tags)
+# Test retrieval directly, to tune your inventory tags
 python -m job_agent.cli search "airflow dag scheduling"
 
 # Lint the inventory

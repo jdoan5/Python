@@ -24,14 +24,20 @@ tests/            150 tests (9 need the fetched corpus and skip without it)
 
 ```bash
 cd "Python Project 8/RAG Eval Lab"
-python3 -m venv .venv                       # one environment shared by every stage
+# one environment shared by every stage
+python3 -m venv .venv
 .venv/bin/pip install -r "Stage 1/requirements.txt"
 cd "Stage 1"
 
-../.venv/bin/python -m raglab corpus fetch          # re-fetches exactly what corpus.lock.json pins
-../.venv/bin/python -m raglab corpus verify         # byte-for-byte check against the lock
-../.venv/bin/python -m raglab corpus stats          # what was loaded, what was excluded and why
-../.venv/bin/python -m raglab chunk                 # the three strategies side by side
+# re-fetches exactly what corpus.lock.json pins
+../.venv/bin/python -m raglab corpus fetch
+# byte-for-byte check against the lock
+../.venv/bin/python -m raglab corpus verify
+# what was loaded, what was excluded and why
+../.venv/bin/python -m raglab corpus stats
+# the three chunking strategies side by side
+../.venv/bin/python -m raglab chunk
+
 ../.venv/bin/python -m raglab search "how do I declare a query parameter with a default"
 ../.venv/bin/python -m raglab compare "how do I return a 404 error when an item is not found"
 ../.venv/bin/python -m pytest -q

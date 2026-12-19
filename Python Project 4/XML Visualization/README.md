@@ -79,7 +79,7 @@ and export to PNG / SVG / DOT.
 # Write a DOT file
 python main.py sample_eip.xml
 
-# Write DOT and render an image (uses the hybrid backend)
+# Write DOT and render an image, using the hybrid backend
 python main.py sample_eip.xml --render png
 
 # Top-to-bottom layout, custom output

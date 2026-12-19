@@ -39,28 +39,28 @@ A tiny, reproducible machine-learning project that:
 ## Quick start (how to run)
 
 ```bash
-# 0) Create & activate a virtual environment (Python 3.9–3.11 recommended)
+# 0. Create and activate a virtual environment, Python 3.9–3.11 recommended
 python3 -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 
-# 1) Install dependencies
+# 1. Install dependencies
 pip install -r requirements.txt
 
-# 2) Train → writes model.joblib
+# 2. Train → writes model.joblib
 python3 baseline.py
 
-# 3) Predict → keeps original columns and adds: prediction, probability
+# 3. Predict → keeps original columns and adds: prediction, probability
 python3 predict.py \
   --file ./data/data.csv \
   --model ./model.joblib \
   --out ./data/_predictions_check.csv
 
-# 4) Review predictions → small Markdown summary
+# 4. Review predictions → small Markdown summary
 python3 review_predictions.py \
   --file ./data/_predictions_check.csv \
   --out predictions_summary.md
 
-# 5) (Optional) Evaluate if you have a ground-truth column (default: churn)
+# 5. Optional: evaluate if you have a ground-truth column, default: churn
 python3 evaluate_predictions.py \
   --file ./data/_predictions_check.csv \
   --label-col prediction \

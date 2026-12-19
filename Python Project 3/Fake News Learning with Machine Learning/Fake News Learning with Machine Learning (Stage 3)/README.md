@@ -5,13 +5,13 @@ This stage extends Stage 2 by adding **probability calibration** (when needed) a
 ## Quickstart
 
 ```bash
-# 1) Train + evaluate + threshold tuning
+# 1. Train + evaluate + threshold tuning
 python src/train.py --data data/fake_and_real_news.csv --text-col Text --label-col label
 
-# 2) Optional: batch score the full dataset (uses chosen_threshold from reports/metrics.json when available)
+# 2. Optional: batch score the full dataset, using chosen_threshold from reports/metrics.json when available
 python src/predict.py   --model artifacts/best_model.joblib   --metrics reports/metrics.json   --data data/fake_and_real_news.csv   --text-col Text   --label-col label   --out reports/preds_scored.csv
 
-# 3) Streamlit dashboard
+# 3. Streamlit dashboard
 streamlit run app.py
 ```
 

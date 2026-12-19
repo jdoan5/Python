@@ -64,8 +64,11 @@ pip install -e ".[ui]"
 # CLI + Streamlit UI + PyWebView desktop wrapper
 pip install -e ".[desktop]"
 
-cp .env.example .env   # then add your ANTHROPIC_API_KEY
+cp -n .env.example .env
 ```
+
+Then add your `ANTHROPIC_API_KEY` to `.env`. `cp -n` never overwrites an
+existing `.env`, so running these lines again keeps your key.
 
 ## Run as a web app (Streamlit)
 

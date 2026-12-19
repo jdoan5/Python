@@ -56,23 +56,23 @@ In the threshold step, a missed churner costs 5 and a false alarm costs 1; both 
 > Requires Python 3.9+
 
 ```bash
-# 1) (optional) create & activate a venv
+# 1. optional: create and activate a venv
 python3 -m venv .venv && source .venv/bin/activate  # Windows: python -m venv .venv, then .venv\Scripts\activate
 
-# 2) install common deps
+# 2. install common deps
 pip install -U pandas numpy scikit-learn shap matplotlib joblib
 
-# 3) run a baseline
+# 3. run a baseline
 python baseline.py
 
-# 4) train a model (steps 5 and 6 load it)
+# 4. train a model, steps 5 and 6 load it
 python train.py
 
-# 5) explainability (SHAP + permutation importance)
+# 5. explainability: SHAP + permutation importance
 python shap_explain.py
 python perm_importance.py
 
-# 6) predict
+# 6. predict
 python predict.py --json '{"tenure": 12, "monthly_charges": 70.35, "total_charges": 844.2, "contract": "Month-to-month", "payment_method": "Credit card", "gender": "Female", "senior_citizen": 0}'
 ```
 

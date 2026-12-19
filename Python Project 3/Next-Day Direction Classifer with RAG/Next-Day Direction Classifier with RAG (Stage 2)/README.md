@@ -218,8 +218,12 @@ rm -rf runs/run_*
 
 **Remove runs + processed data (full reset):**
 ```bash
-rm -rf runs/run_* data/processed/*.csv data/raw/*.csv
+rm -rf runs/run_*
+rm -rf data/processed/*.csv
+rm -rf data/raw/*.csv
 ```
+
+One pattern per line: zsh, the macOS default shell, skips a whole line when one of its patterns matches nothing (`no matches found`), so a single line would delete nothing once `runs/` is empty.
 
 If you use Streamlit caching (optional), you can clear app cache:
 ```bash

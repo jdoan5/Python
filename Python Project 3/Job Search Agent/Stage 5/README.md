@@ -40,12 +40,21 @@ This stack does **not** scale to zero:
 
 So the working habit is: **demo, then destroy.**
 
-```bash
-terraform destroy                      # full teardown
+Full teardown:
 
-# Cheaper pause (keeps ALB ~$16/mo, drops Fargate cost to zero):
+```bash
+terraform destroy
+```
+
+Cheaper pause (keeps ALB ~$16/mo, drops Fargate cost to zero):
+
+```bash
 aws ecs update-service --cluster job-search-agent --service job-search-agent --desired-count 0
-# resume:
+```
+
+Resume:
+
+```bash
 aws ecs update-service --cluster job-search-agent --service job-search-agent --desired-count 1
 ```
 
@@ -80,7 +89,7 @@ create a service that can never start.
 ```bash
 cd "Stage 5"
 
-# 0. Check the AWS account and user, and the CLI region (must be us-east-1)
+# 0. Check the AWS account and user, and the CLI region, which must be us-east-1
 aws sts get-caller-identity
 aws configure list
 
@@ -92,16 +101,16 @@ terraform apply -target=aws_ecr_repository.app \
                 -target=aws_secretsmanager_secret.anthropic_api_key \
                 -target=aws_secretsmanager_secret.app_password
 
-# 3. Build (linux/amd64) and push the image — Docker Desktop must be running
+# 3. Build for linux/amd64 and push the image — Docker Desktop must be running
 ./deploy.sh
 
-# 4. Set the secret VALUES (never in .tf files — see secrets.tf for why)
+# 4. Set the secret VALUES, never in .tf files — see secrets.tf for why
 aws secretsmanager put-secret-value \
   --secret-id "$(terraform output -raw secret_id_anthropic)" --secret-string 'sk-ant-...'
 aws secretsmanager put-secret-value \
   --secret-id "$(terraform output -raw secret_id_password)" --secret-string 'choose-a-password'
 
-# 5. Create everything else (~3-5 minutes to a healthy target)
+# 5. Create everything else, about 3-5 minutes to a healthy target
 terraform apply
 
 # 6. Open it
@@ -116,8 +125,10 @@ overwritten. See "Known limitation" for state persistence.
 
 ## Updating the app
 
+Build and push a new image, then roll the ECS service onto it:
+
 ```bash
-./deploy.sh    # build + push + roll the ECS service onto the new image
+./deploy.sh
 ```
 
 **Rotating a secret**: ECS resolves secrets at task START. After

@@ -20,10 +20,12 @@ docker-compose.yml  web + postgres:17, healthchecked, loopback-only port
 
 ```bash
 cd "Stage 4"
-python3 -m venv .venv        # needs Python 3.12 or newer
+# needs Python 3.12 or newer
+python3 -m venv .venv
 source .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python manage.py test        # 44 tests, dev settings
+# 44 tests, dev settings
+python manage.py test
 python manage.py migrate && python manage.py runserver
 ```
 
@@ -35,10 +37,11 @@ DJANGO_SETTINGS_MODULE=config.settings.prod \
   DATABASE_URL=sqlite:///db.sqlite3 \
   DJANGO_ALLOWED_HOSTS=localhost \
   DJANGO_SECURE_SSL_REDIRECT=1 \
-  python manage.py check --deploy    # 0 issues with SSL redirect on; without
-                                     # it, W008 is the one expected warning
-                                     # (plain-HTTP compose has no TLS to redirect to)
+  python manage.py check --deploy
 ```
+
+With the SSL redirect on, this reports 0 issues; without it, W008 is the one
+expected warning (the plain-HTTP compose setup has no TLS to redirect to).
 
 **3. The real thing** (gunicorn + Postgres in Docker; Docker Desktop must be running):
 

@@ -48,7 +48,8 @@ calls a model API and reads no secret. Documentation and answer text is shown es
 From the project folder (`Python Project 8/RAG Eval Lab`), with the venv the other stages use:
 
 ```bash
-.venv/bin/pip install -r "Stage 6/requirements.txt"     # adds streamlit and pandas to Stage 3's requirements
+# adds streamlit and pandas to the requirements of Stage 3
+.venv/bin/pip install -r "Stage 6/requirements.txt"
 cd "Stage 6"
 ../.venv/bin/python -m streamlit run app.py
 ```
@@ -62,7 +63,8 @@ fetched, unless `RAGLAB_REQUIRE_CORPUS=1` / `RAGLAB_REQUIRE_MODELS=1`):
 
 ```bash
 cd "Stage 6" && ../.venv/bin/python -m pytest
-RAGLAB_ALL_GOLDEN=1 ../.venv/bin/python -m pytest -k "ranks_sections or first_five"   # hhr on all 98 questions
+# hhr on all 98 questions
+RAGLAB_ALL_GOLDEN=1 ../.venv/bin/python -m pytest -k "ranks_sections or first_five"
 ```
 
 `../.venv/bin/python coldstart.py` re-measures `results/coldstart.json`; `../.venv/bin/python build_vectors.py`

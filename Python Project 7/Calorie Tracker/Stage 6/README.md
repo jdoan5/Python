@@ -44,7 +44,8 @@ explicit pattern):
 
 ```bash
 cd "Stage 6"
-python3 -m venv .venv                   # needs Python 3.12 or newer
+# needs Python 3.12 or newer
+python3 -m venv .venv
 source .venv/bin/activate               # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 DJANGO_SETTINGS_MODULE=config.settings.vercel \
@@ -59,8 +60,10 @@ Create your login the same way (`createsuperuser` with the same env vars).
 this folder becomes the project root):
 
 ```bash
-npx vercel login          # authenticate in the browser
-npx vercel                # first deploy: accept defaults when prompted
+# authenticate in the browser
+npx vercel login
+# first deploy: accept defaults when prompted
+npx vercel
 ```
 
 **4. Set the environment variables** in the Vercel dashboard (Project →

@@ -8,24 +8,28 @@ template**, plus forms, migrations, the admin, and tests.
 
 ```bash
 cd "Stage 1"
-python3 -m venv .venv                   # needs Python 3.12 or newer
+# needs Python 3.12 or newer
+python3 -m venv .venv
 source .venv/bin/activate               # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python manage.py migrate                # create db.sqlite3 + tables
-python manage.py seed_meals             # optional: a week of demo data
-python manage.py runserver              # http://127.0.0.1:8000
+# create db.sqlite3 + tables
+python manage.py migrate
+# optional: a week of demo data
+python manage.py seed_meals
+# serves http://127.0.0.1:8000
+python manage.py runserver
 ```
 
-Admin backoffice (optional but worth seeing):
+Admin backoffice (optional but worth seeing). Run this, then visit `/admin/`:
 
 ```bash
-python manage.py createsuperuser        # then visit /admin/
+python manage.py createsuperuser
 ```
 
-Tests:
+Tests (17, on an isolated throwaway database):
 
 ```bash
-python manage.py test                   # 17 tests, isolated throwaway DB
+python manage.py test
 ```
 
 ## PyCharm setup

@@ -143,16 +143,16 @@ python3 -m mart quality
 ## “Run Everything” (Typical Workflow)
 
 ```bash
-# 1) Build tables from CSV inputs
+# 1. Build tables from CSV inputs
 python3 -m mart build
 
-# 2) (Optional) quality checks
+# 2. Optional: quality checks
 python3 -m mart quality
 
-# 3) Explore analytics queries
+# 3. Explore analytics queries
 python3 -m mart explore
 
-# 4) Export tables
+# 4. Export tables
 python3 -m mart export --format all
 ```
 

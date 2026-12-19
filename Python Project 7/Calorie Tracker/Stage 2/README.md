@@ -8,20 +8,33 @@ scoping, and the built-in auth system.
 
 ```bash
 cd "Stage 2"
-python3 -m venv .venv                       # needs Python 3.12 or newer
+# needs Python 3.12 or newer
+python3 -m venv .venv
 source .venv/bin/activate                   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py createsuperuser            # you'll want /admin/ anyway
-python manage.py seed_meals --username <your-username>
-python manage.py runserver                  # http://127.0.0.1:8000
+# you will want /admin/ anyway
+python manage.py createsuperuser
+```
+
+Seed a week of demo meals for that user (replace `YOUR_USERNAME` with the
+name you gave `createsuperuser`):
+
+```bash
+python manage.py seed_meals --username YOUR_USERNAME
+```
+
+Then start the server at `http://127.0.0.1:8000`:
+
+```bash
+python manage.py runserver
 ```
 
 Visiting `/` anonymously now redirects to `/accounts/login/?next=/` — sign
-up at `/accounts/signup/`, or sign in. Tests:
+up at `/accounts/signup/`, or sign in. Tests (26):
 
 ```bash
-python manage.py test                       # 26 tests
+python manage.py test
 ```
 
 ## What Stage 2 adds (and the concepts behind it)

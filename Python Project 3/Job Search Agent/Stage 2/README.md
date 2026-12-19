@@ -27,7 +27,9 @@ From the project root (`Job Search Agent/`):
 
 ```bash
 source .venv/bin/activate
-pip install -e "Stage 1" streamlit pandas   # first time only
+# first time only
+pip install -e "Stage 1" streamlit pandas
+
 streamlit run "Stage 2/app.py"
 ```
 

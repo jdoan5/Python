@@ -150,9 +150,11 @@ When it can't compare, it writes the reason there instead.
 
 The other commands:
 
-```
-../.venv/bin/python -m pytest -q             # 414 tests; those needing the corpus or the models skip without them
-../.venv/bin/python -m raglab gate derive    # rewrites gate/expected.json from ../Stage 3/results
+```bash
+# 414 tests, and those needing the corpus or the models skip without them
+../.venv/bin/python -m pytest -q
+# rewrites gate/expected.json from ../Stage 3/results
+../.venv/bin/python -m raglab gate derive
 ```
 
 On the M5 Max, `gate run` took 1.5 s with the vector caches filled and 101 s

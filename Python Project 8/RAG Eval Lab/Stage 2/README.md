@@ -352,22 +352,35 @@ tests/            291 tests (18 need the fetched corpus and skip without it)
 
 ```bash
 cd "Python Project 8/RAG Eval Lab"
-python3.14 -m venv .venv          # the lock needs Python >= 3.12; results/ came from 3.14.7 on macOS arm64
-.venv/bin/pip install -r "Stage 2/requirements-lock.txt"   # exact versions; requirements.txt has the minimums
+# the lock needs Python 3.12 or newer, and results/ came from 3.14.7 on macOS arm64
+python3.14 -m venv .venv
+# exact versions, while requirements.txt has the minimums
+.venv/bin/pip install -r "Stage 2/requirements-lock.txt"
 cd "Stage 2"
 
-../.venv/bin/python -m raglab corpus fetch           # the FastAPI docs, exactly as corpus.lock.json pins them
-../.venv/bin/python -m raglab golden validate        # the labels match the pinned corpus
-../.venv/bin/python -m raglab golden pool            # exits 1 if any top-10 section is unjudged
-../.venv/bin/python -m raglab golden agreement       # how consistent the labels are
-../.venv/bin/python -m raglab eval run               # all 12 configurations -> runs/<run id>/
+# the FastAPI docs, exactly as corpus.lock.json pins them
+../.venv/bin/python -m raglab corpus fetch
+# the labels match the pinned corpus
+../.venv/bin/python -m raglab golden validate
+# exits 1 if any top-10 section is unjudged
+../.venv/bin/python -m raglab golden pool
+# how consistent the labels are
+../.venv/bin/python -m raglab golden agreement
+# all 12 configurations, written to a new folder under runs/
+../.venv/bin/python -m raglab eval run
+
 ../.venv/bin/python -m raglab eval report results --markdown
 ../.venv/bin/python -m raglab eval chart results --highlight heading+bm25 --highlight paragraph+bm25 \
     --highlight "baseline (RAG Mini Chat)" --out results/budget.svg
-../.venv/bin/python analysis/label_sensitivity.py      # what the second judge's grades would change
-../.venv/bin/python analysis/unjudged_sensitivity.py   # what the unjudged sections could change (~30 s)
-../.venv/bin/python analysis/breadcrumb_budget.py      # what charging the breadcrumb would change
-../.venv/bin/python analysis/samples.py verify         # the committed samples are the documented draws
+# what the grades of the second judge would change
+../.venv/bin/python analysis/label_sensitivity.py
+# what the unjudged sections could change, about 30 s
+../.venv/bin/python analysis/unjudged_sensitivity.py
+# what charging the breadcrumb would change
+../.venv/bin/python analysis/breadcrumb_budget.py
+# the committed samples are the documented draws
+../.venv/bin/python analysis/samples.py verify
+
 ../.venv/bin/python -m pytest -q
 ```
 
